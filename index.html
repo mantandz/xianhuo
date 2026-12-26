@@ -28,6 +28,8 @@
   .up{color:#C0392B}.down{color:#1E8449}.flat{color:#9AAABA}
   input.cell{width:100%;border:1px solid #E3EBF5;border-radius:6px;padding:2px 3px;font-size:11.5px;text-align:center;font-variant-numeric:tabular-nums;color:#0B3D68;background:#FBFDFF}
   input.cell:focus{outline:none;border-color:#1F6FB8;background:#fff}
+  input.cell.ok{border-color:#2E9E5B;background:#F2FBF5;color:#1E6E42}
+  input.cell.dirty{border-color:#C0392B;background:#FDF1F0;color:#A5281C}
   .foot{display:flex;justify-content:center;gap:10px;align-items:center;font-size:11px;color:#9AAABA;margin-top:10px;flex-wrap:wrap}
   .dot{width:7px;height:7px;border-radius:50%;background:#2E9E5B;display:inline-block;margin-right:4px}
   .dot.off{background:#C9A227}
@@ -85,7 +87,6 @@
         <button class="btn" onclick="poll()">立即刷新</button>
         <button class="btn" onclick="exportCSV()">导出表格</button>
         <button class="btn primary" onclick="saveManual(false)">保存填写</button>
-        <button class="btn" onclick="copyManual()">复制填写内容</button>
       </div>
       <div class="sub" style="text-align:center;margin-top:6px">实时出清、日前计划、现货价格可手动填写（填完点“保存填写”）</div>
     </div>
@@ -146,11 +147,11 @@ function render(){
       + '<td class="l">'+(has?Number(x[i]).toFixed(2):'—')+'</td>'
       + '<td class="'+cls+'">'+dtxt+'</td>'
       + '<td>'+fmt(pw,2)+'</td>'
-      + '<td><input class="cell" data-k="sp" data-i="'+i+'" value="'+(isNum(sp)?sp:'')+'"></td>'
-      + '<td><input class="cell" data-k="pl" data-i="'+i+'" value="'+(isNum(pl)?pl:'')+'"></td>'
+      + '<td><input class="cell'+(isNum(sp)?' ok':'')+'" data-k="sp" data-i="'+i+'" value="'+(isNum(sp)?sp:'')+'"></td>'
+      + '<td><input class="cell'+(isNum(pl)?' ok':'')+'" data-k="pl" data-i="'+i+'" value="'+(isNum(pl)?pl:'')+'"></td>'
       + '<td>'+(b1===null?'—':(b1>0?'+':'')+b1.toFixed(1))+'</td>'
       + '<td>'+(b2===null?'—':(b2>0?'+':'')+b2.toFixed(1))+'</td>'
-      + '<td><input class="cell" data-k="pr" data-i="'+i+'" value="'+(isNum(d.pr[i])?d.pr[i]:'')+'"></td>'
+      + '<td><input class="cell'+(isNum(d.pr[i])?' ok':'')+'" data-k="pr" data-i="'+i+'" value="'+(isNum(d.pr[i])?d.pr[i]:'')+'"></td>'
       + '<td>'+fmt(d.qw[i],2)+'</td>'
       + '<td>'+fmt(d.uv[i],2)+'</td>'
       + '</tr>';
@@ -280,12 +281,16 @@ function saveManual(quiet){
           if(sp[i]!=='') d.sp[i]=Number(sp[i]);
           if(pr[i]!=='') d.pr[i]=Number(pr[i]);
         }
+        var all=document.querySelectorAll('#tb input.cell');
+        for(var q=0;q<all.length;q++){
+          if(all[q].value.trim()!==''){ all[q].classList.remove('dirty'); all[q].classList.add('ok'); }
+        }
         if(quiet !== true){ render(); }
         setStatus(true,'已保存 '+date+'（约 5 分钟内入库）');
       } else { setStatus(false,'保存失败 '+r.status); }
     }).catch(function(){
       try{ localStorage.setItem(localKey(date), JSON.stringify(payload)); }catch(e){}
-      setStatus(false,'保存失败：网络不可达（已暂存本机，请用浏览器打开后再点保存）');
+      setStatus(false,'保存失败：网络不可达（红色=未保存，请稍后重试）');
     });
 }
 
@@ -376,6 +381,7 @@ function applyLocal(){
 
 document.getElementById('tb').addEventListener('input', function(e){
   if(e.target && e.target.classList && e.target.classList.contains('cell')){
+    e.target.classList.remove('ok'); e.target.classList.add('dirty');
     if(window._saveTimer) clearTimeout(window._saveTimer);
     window._saveTimer = setTimeout(function(){ saveManual(true); }, 1500);
   }

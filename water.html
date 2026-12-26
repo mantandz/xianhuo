@@ -16,62 +16,63 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;backgr
 .card{background:#fff;border-radius:16px;box-shadow:0 6px 22px rgba(11,61,104,.08);padding:14px 16px;margin-bottom:12px}
 .card h3{font-size:14px;color:#0B3D68;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .card h3 .tag{font-size:11px;font-weight:400;color:#8FA0B5;border:1px solid #E3E9F1;border-radius:20px;padding:1px 8px}
-.g4{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr)}}
-.flow{background:#F8FAFD;border:1px solid #EAF0F7;border-radius:14px;padding:12px 14px}
-.flow .k{font-size:12px;color:#8FA0B5}
-.flow .v{font-size:26px;font-weight:700;color:#0B3D68;font-variant-numeric:tabular-nums;margin-top:2px}
-.flow .v small{font-size:12px;font-weight:400;color:#8FA0B5;margin-left:3px}
-.flow .x{font-size:11.5px;color:#9AA9B9;margin-top:3px}
-.flow.in .v{color:#0B6E4F}
-.flow.out .v{color:#1F6FB8}
-.flow.sp .v{color:#B4661A}
-.flow.eco .v{color:#5B6BA8}
-.tile{background:#F8FAFD;border:1px solid #EAF0F7;border-radius:12px;padding:9px 11px}
-.tile .k{font-size:11px;color:#8FA0B5}
-.tile .v{font-size:19px;font-weight:700;color:#0B3D68;margin-top:2px;font-variant-numeric:tabular-nums}
-.tile .v small{font-size:11px;font-weight:400;color:#8FA0B5;margin-left:2px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+.val{background:#F8FAFD;border:1px solid #EAF0F7;border-radius:12px;padding:10px 12px}
+.val .k{font-size:11.5px;color:#8FA0B5}
+.val .v{font-size:23px;font-weight:700;color:#0B3D68;font-variant-numeric:tabular-nums;margin-top:2px}
+.val .v small{font-size:11.5px;font-weight:400;color:#8FA0B5;margin-left:3px}
+.val .x{font-size:11px;color:#9AA9B9;margin-top:2px}
+.val.hi .v{color:#0B6E4F}
+.val.sp .v{color:#B4661A}
+.val.eco .v{color:#5B6BA8}
+input.eco{width:70px;border:1px solid #D6E1EE;border-radius:8px;padding:2px 6px;font-size:15px;font-weight:700;text-align:right;color:#5B6BA8}
+.chart{background:#F8FAFD;border:1px solid #EAF0F7;border-radius:12px;padding:9px 11px}
+.chart .ct{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#5C6E82}
+.chart .ct b{font-size:15px;color:#0B3D68;font-variant-numeric:tabular-nums}
+.chart .ct b small{font-size:11px;font-weight:400;color:#8FA0B5;margin-left:2px}
+.chart svg{width:100%;height:78px;display:block;margin-top:4px}
+.chart .mm{display:flex;justify-content:space-between;font-size:10.5px;color:#A8B5C4}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{padding:7px 6px;border-bottom:1px solid #EEF3F9;text-align:right}
 th:first-child,td:first-child{text-align:left}
 th{color:#8FA0B5;font-weight:500;font-size:11.5px}
 td.n{font-variant-numeric:tabular-nums;color:#0B3D68}
-input.eco{width:74px;border:1px solid #D6E1EE;border-radius:8px;padding:3px 6px;font-size:13px;text-align:right;color:#0B3D68}
 .note{font-size:11.5px;color:#9AA9B9;margin-top:8px;line-height:1.7}
-svg{width:100%;height:170px;display:block}
-.lg{display:flex;gap:14px;font-size:11.5px;color:#8FA0B5;margin-top:6px}
-.lg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 </style></head><body>
 <div class="wrap">
   <div class="head">
     <div>
       <div class="title">漫滩电站 · 水情</div>
-      <div class="sub">入库 / 发电 / 弃水 / 生态流量 ｜ 5 分钟更新</div>
+      <div class="sub">实时数据 · 曲线 · 闸门开度 ｜ 5 分钟更新</div>
     </div>
     <div class="live" id="live"><span class="dot"></span><span id="livetxt">读取中…</span></div>
   </div>
 
   <div class="card">
-    <h3>实时流量 <span class="tag">m³/s</span></h3>
+    <h3>实时数据 <span class="tag" id="tstamp">—</span></h3>
     <div class="g4">
-      <div class="flow in"><div class="k">入库流量</div><div class="v" id="qin">—<small>m³/s</small></div><div class="x" id="qin1h">—</div></div>
-      <div class="flow out"><div class="k">全厂有功</div><div class="v" id="pt">—<small>MW</small></div><div class="x" id="ptx">1号 12.45 ｜ 2号 0 ｜ 3号 0</div></div>
-      <div class="flow out"><div class="k">发电流量</div><div class="v" id="qgen">—<small>m³/s</small></div><div class="x" id="qgenx">—</div></div>
-      <div class="flow sp"><div class="k">弃水流量</div><div class="v" id="qsp">—<small>m³/s</small></div><div class="x" id="qspx">泄洪闸 4 孔 + 冲沙闸</div></div>
-      <div class="flow sp"><div class="k">出库流量</div><div class="v" id="qout">—<small>m³/s</small></div><div class="x" id="qoutx">发电 + 弃水 + 生态</div></div>
-      <div class="flow eco"><div class="k">生态流量（可改）</div><div class="v"><input class="eco" id="ecoq" type="number" step="0.01" min="0"> <small>m³/s</small></div><div class="x" id="qecox">手填试算，存本机</div></div>
+      <div class="val"><div class="k">坝上水位</div><div class="v" id="v_hup">—<small>m</small></div></div>
+      <div class="val"><div class="k">坝下水位</div><div class="v" id="v_tw">—<small>m</small></div></div>
+      <div class="val hi"><div class="k">入库流量</div><div class="v" id="v_qin">—<small>m³/s</small></div><div class="x" id="v_qinx">—</div></div>
+      <div class="val"><div class="k">发电流量</div><div class="v" id="v_qgen">—<small>m³/s</small></div><div class="x" id="v_qgenx">—</div></div>
+      <div class="val sp"><div class="k">弃水流量</div><div class="v" id="v_qsp">—<small>m³/s</small></div><div class="x">泄洪闸 4 孔 + 冲沙闸</div></div>
+      <div class="val eco"><div class="k">生态流量（可改）</div><div class="v"><input class="eco" id="ecoq" type="number" step="0.01" min="0"><small>m³/s</small></div></div>
+      <div class="val"><div class="k">出库流量</div><div class="v" id="v_qout">—<small>m³/s</small></div><div class="x">发电 + 弃水 + 生态</div></div>
+      <div class="val"><div class="k">全厂有功</div><div class="v" id="v_pt">—<small>MW</small></div><div class="x" id="v_ptx">—</div></div>
     </div>
-    <div class="note">入库 = 发电 + 弃水 + 生态 + 库容变化（ΔV/Δt）。库容变化由 15 分钟水位差查水位-库容曲线换算，按 1 小时滑动取平均。</div>
+    <div class="g4" style="margin-top:10px">
+      <div class="val"><div class="k">库容</div><div class="v" id="v_vol">—<small>万m³</small></div></div>
+      <div class="val"><div class="k">毛水头</div><div class="v" id="v_head">—<small>m</small></div></div>
+      <div class="val"><div class="k">1 小时库容变化</div><div class="v" id="v_dvol">—<small>万m³</small></div></div>
+      <div class="val"><div class="k">入库（1 小时滑动）</div><div class="v" id="v_qin1h">—<small>m³/s</small></div><div class="x" id="v_qin1hx">—</div></div>
+    </div>
   </div>
 
   <div class="card">
-    <h3>水位与库容</h3>
-    <div class="g4">
-      <div class="tile"><div class="k">大坝水位</div><div class="v" id="hup">—<small>m</small></div></div>
-      <div class="tile"><div class="k">库容</div><div class="v" id="vol">—<small>万m³</small></div></div>
-      <div class="tile"><div class="k">毛水头</div><div class="v" id="head">—<small>m</small></div></div>
-      <div class="tile"><div class="k">1 小时库容变化</div><div class="v" id="dvol">—<small>万m³</small></div></div>
-    </div>
+    <h3>曲线 <span class="tag">5 分钟点 · 近 24 小时</span></h3>
+    <div class="g2" id="charts"></div>
   </div>
 
   <div class="card">
@@ -83,13 +84,7 @@ svg{width:100%;height:170px;display:block}
     <div class="note">开度按 0～100% 线性换算 0～5 m；每孔按单孔闸室局部开启泄流曲线、以上游水位插值单独计算后累加。冲沙闸按同一曲线计算。</div>
   </div>
 
-  <div class="card">
-    <h3>水位曲线 <span class="tag">5 分钟点</span></h3>
-    <svg id="chart" viewBox="0 0 960 170" preserveAspectRatio="none"></svg>
-    <div class="lg"><span><i style="background:#1F6FB8"></i>大坝水位</span><span><i style="background:#2E9E5B"></i>库容</span></div>
-  </div>
-
-  <div class="note" style="padding:0 4px 20px">数据每 5 分钟从 SFIot 采集计算；曲线取自《水库水位库容表（淤积前）》《首部枢纽单孔闸室局部开启泄流曲线》《水头-出力-流量关系表》。</div>
+  <div class="note" style="padding:0 4px 20px">入库 = 出库 + 库容变化（ΔV/Δt，15 分钟窗口）；出库 = 发电 + 弃水 + 生态。曲线取自《水库水位库容表》《首部枢纽单孔闸室局部开启泄流曲线》《水头-出力-流量关系表》。</div>
 </div>
 <script>
 var VK=[[1425,0],[1426,0.01],[1427,0.04],[1428,0.1],[1429,0.2],[1430,0.4],[1431,0.9],[1432,1.7],[1433,2.8],[1434,4.3],[1435,6.4],[1436,9.1],[1437,12.5],[1438,16.4],[1439,20.7],[1440,25.6],[1441,31.0],[1442,37.3],[1443,44.5],[1444,52.7],[1445,61.6],[1446,71.2]];
@@ -103,63 +98,99 @@ function volOf(h){
 }
 function fx(v,d){ return (v===null||v===undefined||isNaN(v))?'—':Number(v).toFixed(d); }
 var D=null;
-
 function ecoVal(){
   var v=parseFloat(document.getElementById('ecoq').value);
   if(isNaN(v)) v = D ? D.eco : 0;
   return v;
 }
 
+var CHARTS=[
+  ['坝上水位','hup','m',2,'#1F6FB8'],
+  ['坝下水位','tw','m',2,'#5FA6E0'],
+  ['入库流量','qin15','m³/s',2,'#0B6E4F'],
+  ['出库流量','qout','m³/s',2,'#1F6FB8'],
+  ['发电流量','qgen','m³/s',2,'#3C8DBC'],
+  ['弃水流量','qsp','m³/s',2,'#B4661A'],
+  ['生态流量','eco','m³/s',2,'#5B6BA8'],
+  ['全厂有功','pt','MW',2,'#2E9E5B']
+];
+
 function render(){
   if(!D) return;
-  var qinBase = (D.qgen||0) + (D.qsp||0) + (D.qdv||0);
-  var eco = ecoVal();
-  var qin = (D.qdv===null||D.qdv===undefined) ? null : (qinBase + eco);
+  var eco=ecoVal();
+  var q15=(D.qin15===null||D.qin15===undefined)?null:((D.qgen||0)+(D.qsp||0)+(D.qdv15||0)+eco);
+  var q1h=(D.qin===null||D.qin===undefined)?null:((D.qgen||0)+(D.qsp||0)+(D.qdv||0)+eco);
 
-  var q15 = (D.qin15===null||D.qin15===undefined) ? null : (D.qgen||0)+(D.qsp||0)+(D.qdv15||0)+eco;
-  document.getElementById('qin').innerHTML=(q15===null?'—':q15.toFixed(2))+'<small>m³/s</small>';
-  document.getElementById('qin1h').textContent = (D.qdv===null||D.qdv===undefined) ? '库容变化数据不足'
-      : ('15 分钟窗口 ｜ 1 小时 '+ (qin===null?'—':qin.toFixed(2)) +' m³/s（ΔV '+(D.dvol>=0?'+':'')+D.dvol.toFixed(2)+'）');
-  document.getElementById('pt').innerHTML=fx(D.pt,2)+'<small>MW</small>';
-  document.getElementById('ptx').textContent='1号 '+fx((D.p||[])[0],2)+' ｜ 2号 '+fx((D.p||[])[1],2)+' ｜ 3号 '+fx((D.p||[])[2],2);
-  document.getElementById('qgen').innerHTML=fx(D.qgen,2)+'<small>m³/s</small>';
-  document.getElementById('qgenx').textContent='出力 '+fx(D.pt,2)+' MW ｜ 水头 '+fx(D.head,1)+' m';
-  document.getElementById('qsp').innerHTML=fx(D.qsp,2)+'<small>m³/s</small>';
-  document.getElementById('qout').innerHTML=fx((D.qgen||0)+(D.qsp||0)+eco,2)+'<small>m³/s</small>';
-  document.getElementById('qecox').textContent='手填试算，存本机（后台值 '+fx(D.eco,2)+'）';
+  document.getElementById('tstamp').textContent=D.t;
+  document.getElementById('v_hup').innerHTML=fx(D.hup,2)+'<small>m</small>';
+  document.getElementById('v_tw').innerHTML=fx(D.tw,2)+'<small>m</small>';
+  document.getElementById('v_qin').innerHTML=(q15===null?'—':q15.toFixed(2))+'<small>m³/s</small>';
+  document.getElementById('v_qinx').textContent=(D.qdv15===null||D.qdv15===undefined)?'库容变化不足':'ΔV/Δt '+fx(D.qdv15,2)+'（'+Math.round(D.qwin15||15)+' 分钟窗口）';
+  document.getElementById('v_qgen').innerHTML=fx(D.qgen,2)+'<small>m³/s</small>';
+  document.getElementById('v_qgenx').textContent='水头 '+fx(D.head,1)+' m ｜ 出力 '+fx(D.pt,2)+' MW';
+  document.getElementById('v_qsp').innerHTML=fx(D.qsp,2)+'<small>m³/s</small>';
+  document.getElementById('v_qout').innerHTML=fx((D.qgen||0)+(D.qsp||0)+eco,2)+'<small>m³/s</small>';
+  document.getElementById('v_pt').innerHTML=fx(D.pt,2)+'<small>MW</small>';
+  document.getElementById('v_ptx').textContent='1号 '+fx((D.p||[])[0],2)+' ｜ 2号 '+fx((D.p||[])[1],2)+' ｜ 3号 '+fx((D.p||[])[2],2);
 
-  document.getElementById('hup').innerHTML=fx(D.hup,2)+'<small>m</small>';
-  document.getElementById('vol').innerHTML=fx(D.vol,2)+'<small>万m³</small>';
-  document.getElementById('head').innerHTML=fx(D.head,2)+'<small>m</small>';
-  document.getElementById('dvol').innerHTML=((D.dvol===null||D.dvol===undefined)?'—':((D.dvol>=0?'+':'')+D.dvol.toFixed(2)))+'<small>万m³</small>';
+  document.getElementById('v_vol').innerHTML=fx(D.vol,2)+'<small>万m³</small>';
+  document.getElementById('v_head').innerHTML=fx(D.head,2)+'<small>m</small>';
+  document.getElementById('v_dvol').innerHTML=((D.dvol===null||D.dvol===undefined)?'—':((D.dvol>=0?'+':'')+D.dvol.toFixed(2)))+'<small>万m³</small>';
+  document.getElementById('v_qin1h').innerHTML=(q1h===null?'—':q1h.toFixed(2))+'<small>m³/s</small>';
+  document.getElementById('v_qin1hx').textContent=(D.qdv===null||D.qdv===undefined)?'—':'ΔV/Δt '+fx(D.qdv,2)+'（'+Math.round(D.qwin||60)+' 分钟窗口）';
 
   var rows='';
   (D.gates||[]).forEach(function(x){
     rows+='<tr><td>'+x.n+'</td><td class="n">'+x.pct.toFixed(2)+'%</td><td class="n">'+x.m.toFixed(3)+'</td><td class="n">'+x.q.toFixed(2)+'</td></tr>';
   });
   document.getElementById('gates').innerHTML=rows;
-  drawChart();
+
+  drawCharts(eco);
 }
 
-function drawChart(){
-  var svg=document.getElementById('chart');
+function drawCharts(eco){
   var hist=(D&&D.hist)||[];
-  var hs=[], vs=[];
-  for(var i=0;i<hist.length;i++){ if(hist[i][1]!==null){ hs.push(hist[i][1]); vs.push(volOf(hist[i][1])); } }
-  if(hs.length<2){ svg.innerHTML='<text x="20" y="90" fill="#9AA9B9" font-size="12">历史数据不足</text>'; return; }
-  var w=960,h=170,pad=14,n=hs.length;
-  var maxV=Math.max.apply(null,vs), minV=Math.min.apply(null,vs);
-  if(maxV-minV<0.3){ maxV+=0.3; minV-=0.3; }
-  var minH=Math.min.apply(null,hs), maxH=Math.max.apply(null,hs);
-  if(maxH-minH<0.05){ maxH+=0.05; minH-=0.05; }
-  var p1=[],p2=[];
-  for(var i=0;i<n;i++){
-    var x=pad+(w-2*pad)*i/(n-1);
-    p1.push(x.toFixed(1)+','+(h-pad-(h-2*pad)*(hs[i]-minH)/(maxH-minH)).toFixed(1));
-    p2.push(x.toFixed(1)+','+(h-pad-(h-2*pad)*(vs[i]-minV)/(maxV-minV)).toFixed(1));
-  }
-  svg.innerHTML='<polyline fill="none" stroke="#1F6FB8" stroke-width="2" points="'+p1.join(' ')+'"/>'
-    +'<polyline fill="none" stroke="#2E9E5B" stroke-width="2" points="'+p2.join(' ')+'"/>';
+  var now=Math.floor(Date.now()/1000);
+  hist=hist.filter(function(x){ return x && x.ts && now-x.ts<=86400; });
+  var box=document.getElementById('charts');
+  var html='';
+  CHARTS.forEach(function(c){
+    var key=c[1], vals=[];
+    for(var i=0;i<hist.length;i++){
+      var v=hist[i][key];
+      if(key==='eco') v=hist[i].eco!==undefined?hist[i].eco:eco;
+      if(key==='qin15'){
+        if(hist[i].qin15!==undefined && hist[i].qin15!==null) v=hist[i].qin15;
+        else v=null;
+      }
+      if(v!==null&&v!==undefined&&!isNaN(v)) vals.push(Number(v));
+    }
+    var cur=null;
+    if(key==='hup') cur=D.hup; else if(key==='tw') cur=D.tw;
+    else if(key==='qin15') cur=(D.qin15===null||D.qin15===undefined)?null:((D.qgen||0)+(D.qsp||0)+(D.qdv15||0)+eco);
+    else if(key==='qout') cur=(D.qgen||0)+(D.qsp||0)+eco;
+    else if(key==='qgen') cur=D.qgen; else if(key==='qsp') cur=D.qsp;
+    else if(key==='eco') cur=eco; else if(key==='pt') cur=D.pt;
+    if(cur!==null) vals.push(Number(cur));
+    var mn=vals.length?Math.min.apply(null,vals):null, mx=vals.length?Math.max.apply(null,vals):null;
+    var svg='';
+    if(vals.length>=2){
+      var w=440,h=78,pad=4, n=vals.length;
+      var lo=mn, hi=mx; if(hi-lo<0.05){ hi+=0.05; lo-=0.05; }
+      var pts=[];
+      for(var j=0;j<n;j++){
+        var x=pad+(w-2*pad)*j/(n-1);
+        var y=h-pad-(h-2*pad)*(vals[j]-lo)/(hi-lo);
+        pts.push(x.toFixed(1)+','+y.toFixed(1));
+      }
+      svg='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline fill="none" stroke="'+c[4]+'" stroke-width="2" points="'+pts.join(' ')+'"/></svg>';
+    } else {
+      svg='<svg viewBox="0 0 440 78"><text x="10" y="44" fill="#A8B5C4" font-size="11">数据不足</text></svg>';
+    }
+    html+='<div class="chart"><div class="ct"><span>'+c[0]+'</span><b>'+(cur===null||cur===undefined?'—':Number(cur).toFixed(c[3]))+'<small>'+c[2]+'</small></b></div>'
+      +svg+'<div class="mm"><span>最低 '+(mn===null?'—':mn.toFixed(c[3]))+'</span><span>最高 '+(mx===null?'—':mx.toFixed(c[3]))+'</span></div></div>';
+  });
+  box.innerHTML=html;
 }
 
 function setLive(ok,msg){
@@ -167,21 +198,18 @@ function setLive(ok,msg){
   el.className='live'+(ok?' on':' err');
   t.textContent = ok ? ('已更新 · '+D.t) : (msg||'读取失败');
 }
-
 function load(){
   fetch('water_data.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(j){ D=j; render(); setLive(true); })
     .catch(function(e){ setLive(false,'读取失败：'+e.message); });
 }
-
 (function init(){
   var e=document.getElementById('ecoq');
   var s=null; try{ s=localStorage.getItem('mt_eco_q2'); }catch(err){}
-  e.value = (s===null||s==='')?'':s;
+  e.value=(s===null||s==='')?'':s;
   e.addEventListener('input', function(){ try{ localStorage.setItem('mt_eco_q2', e.value); }catch(err){} if(D) render(); });
-  load();
-  setInterval(load, 30000);
+  load(); setInterval(load, 30000);
 })();
 </script>
 </body></html>

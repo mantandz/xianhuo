@@ -60,7 +60,8 @@
         <div class="sub" id="time">--</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <select id="day" onchange="render()"></select>
+        <input type="date" id="dpick" onchange="pickDate(this.value)" style="border:1px solid #D6E1EE;border-radius:9px;padding:5px 8px;font-size:13px;color:#0B3D68">
+        <select id="day" onchange="render(); syncPicker()"></select>
       </div>
     </div>
     <div class="tabs">
@@ -156,6 +157,21 @@ function initDays(keep){
   }
   sel.innerHTML = html;
   sel.value = DATA.days[cur] ? cur : (DATA.days[DATE] ? DATE : ks[0]);
+  syncPicker();
+}
+function syncPicker(){
+  var dp=document.getElementById('dpick');
+  if(!dp) return;
+  dp.value = curDate();
+}
+function pickDate(v){
+  if(!v) return;
+  if(!DATA.days[v]){ setStatus(false, v+' 没有数据'); syncPicker(); return; }
+  var sel=document.getElementById('day');
+  if(!document.querySelector('#day option[value="'+v+'"]')) initDays(v);
+  sel.value = v;
+  render();
+  setStatus(true, '已切换到 '+v);
 }
 function curDate(){ return document.getElementById('day').value; }
 function curData(){ return DATA.days[curDate()]; }

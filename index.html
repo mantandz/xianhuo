@@ -85,6 +85,7 @@
         <button class="btn" onclick="poll()">立即刷新</button>
         <button class="btn" onclick="exportCSV()">导出表格</button>
         <button class="btn primary" onclick="saveManual(false)">保存填写</button>
+        <button class="btn" onclick="copyManual()">复制填写内容</button>
       </div>
       <div class="sub" style="text-align:center;margin-top:6px">实时出清、日前计划、现货价格可手动填写（填完点“保存填写”）</div>
     </div>
@@ -286,6 +287,36 @@ function saveManual(quiet){
       try{ localStorage.setItem(localKey(date), JSON.stringify(payload)); }catch(e){}
       setStatus(false,'保存失败：网络不可达（已暂存本机，请用浏览器打开后再点保存）');
     });
+}
+
+function collectManual(){
+  var date=curDate();
+  var pl=new Array(96).fill(''), sp=new Array(96).fill(''), pr=new Array(96).fill('');
+  var inputs=document.querySelectorAll('#tb input.cell');
+  for(var i=0;i<inputs.length;i++){
+    var k=inputs[i].getAttribute('data-k'), idx=parseInt(inputs[i].getAttribute('data-i'),10);
+    var v=inputs[i].value.trim();
+    if(v==='') continue;
+    if(k==='pl') pl[idx]=v; else if(k==='sp') sp[idx]=v; else if(k==='pr') pr[idx]=v;
+  }
+  return {d:date, pl:pl, sp:sp, pr:pr};
+}
+
+function copyManual(){
+  var txt = JSON.stringify(collectManual());
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ setStatus(true,'已复制填写内容，粘贴发给小艺即可'); }, function(){ fallbackCopy(txt); });
+    } else { fallbackCopy(txt); }
+  }catch(e){ fallbackCopy(txt); }
+}
+function fallbackCopy(txt){
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    setStatus(true,'已复制填写内容，粘贴发给小艺即可');
+  }catch(e){ setStatus(false,'复制失败，请手动截图发我'); }
 }
 
 function exportCSV(){

@@ -330,11 +330,14 @@ function saveManual(quiet){
           if(all[q].value.trim()!==''){ all[q].classList.remove('dirty'); all[q].classList.add('ok'); }
         }
         if(quiet !== true){ render(); }
+        window._retry = 0;
         setStatus(true,'已保存 '+date+'（约 5 分钟内入库）');
       } else { setStatus(false,'保存失败 '+r.status); }
     }).catch(function(){
       try{ localStorage.setItem(localKey(date), JSON.stringify(payload)); }catch(e){}
-      setStatus(false,'保存失败：网络不可达（红色=未保存，请稍后重试）');
+      setStatus(false,'保存失败：网络不可达（红色=未保存，自动重试中）');
+      window._retry = (window._retry || 0) + 1;
+      if(window._retry <= 6){ setTimeout(function(){ saveManual(true); }, 5000); }
     });
 }
 

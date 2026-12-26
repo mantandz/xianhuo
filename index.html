@@ -156,6 +156,8 @@ function initDays(keep){
     html += '<option value="'+ks[i]+'">'+ks[i]+(ks[i]===DATE?'（今天）':'')+'</option>';
   }
   sel.innerHTML = html;
+  var dp=document.getElementById('dpick');
+  if(dp && ks.length){ dp.min=ks[ks.length-1]; dp.max=ks[0]; }
   sel.value = DATA.days[cur] ? cur : (DATA.days[DATE] ? DATE : ks[0]);
   syncPicker();
 }

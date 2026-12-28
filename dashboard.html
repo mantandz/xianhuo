@@ -47,11 +47,11 @@ body{background:#050C18;color:#DCE7F5;font:13px/1.5 -apple-system,"PingFang SC",
 .gw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:800px){.gw{grid-template-columns:repeat(2,1fr)}}
 .gauge{width:100%;height:36px;display:block;overflow:visible}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
 .bd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
 .bd.on{background:#EF4444;box-shadow:0 0 8px rgba(239,68,68,.85)}
 .bd.off{background:#22C55E;box-shadow:0 0 8px rgba(34,197,94,.65)}
-th,td{padding:5px 6px;border-bottom:1px solid rgba(90,150,220,.12);text-align:left}
+th,td{padding:6px 7px;border-bottom:1px solid rgba(90,150,220,.12);text-align:left}
 th{color:#6E8CAB;font-weight:500;font-size:11px}
 td.n{text-align:right;font-variant-numeric:tabular-nums;color:#DCE7F5}
 #q{background:rgba(21,39,64,.9);border:1px solid rgba(90,150,220,.25);color:#DCE7F5;border-radius:9px;padding:6px 10px;font-size:12px;width:220px}
@@ -132,6 +132,11 @@ svg .ttl{fill:#8FD6FF;font-size:13px;font-weight:600}
   <!-- 厂用电 -->
   <div class="page" id="p_aux">
     <div class="card"><h3>厂用电系统 <span>10kV → 厂用变 → 400V 母线 → 馈线</span></h3>
+      <div class="svgtop" style="padding:0 4px 8px"><span class="lg" style="margin-left:0">
+        <span><i style="background:#EF4444"></i>合（有电压）</span>
+        <span><i style="background:#22C55E"></i>分</span>
+        <span><i style="background:#5B7FA6"></i>无位置测点</span>
+      </span></div>
       <div class="svgbox"><div id="auxSvg"></div></div>
     </div>
     <div class="card"><h3>备自投回路（401 / 405 / 402）</h3><div class="g g3" id="atBox"></div></div>
@@ -199,10 +204,46 @@ function applyCw(){
     });
   });
 }
+function unitState(i){
+  var p=num(i+'号机|有功功率')||0, n=num(i+'号机|转速')||0;
+  var brk=on(i+'号机关键|出口断路器合位')||on(i+'号机|机组状态');
+  if(brk && p>0.3) return '发电';
+  if(brk) return '空载';
+  if(n>5) return '空转';
+  return '停机';
+}
+function addUnitLabels(){
+  var root=document.querySelector('#svgWrap svg'); if(!root) return;
+  [[426,766,1],[784,770,2],[1568,772,3]].forEach(function(p){
+    var t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',p[0]); t.setAttribute('y',p[1]+5);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','14');
+    t.setAttribute('font-weight','700'); t.setAttribute('id','ust'+p[2]);
+    t.setAttribute('style','font-family:PingFang SC,Microsoft YaHei,sans-serif');
+    root.appendChild(t);
+  });
+}
+function setAuxSw(){
+  function hv(x){ return x!==null && x>1; }
+  var u401=num('公用|401进线 Uab电压'), u405=num('公用|405进线 Uab电压'), u402=num('公用|402进线 Uab电压');
+  var c2=num('公用|2#厂用_Uab'), gbz=num('公用|坝区隔离变Ua'), gsh=num('公用|生活区出线柜Ua'), gcb=num('公用|#1CB厂变Ua');
+  var st={'951':hv(c2)||hv(gbz)||hv(gsh)||hv(gcb),'9616':hv(gbz)||hv(gsh)||hv(gcb),
+    '9631':hv(gbz),'963':hv(gbz),'96340':hv(gbz),'9621':hv(gsh),'962':hv(gsh),'96240':hv(gsh),
+    '9611':hv(gcb),'961':hv(gcb),'96140':hv(gcb),'401':hv(u401),'405':hv(u405),'402':hv(u402),
+    '952':hv(c2),'9711':null,'97130':null,'403':null,'404':null,'406':null,'407':null};
+  Object.keys(st).forEach(function(k){
+    var el=document.getElementById('sw'+k); if(!el) return;
+    var r=el.querySelector('rect'), l=el.querySelector('line'); if(!r||!l) return;
+    var v=st[k];
+    if(v===true){ r.style.fill='#4A1A1A'; r.style.stroke='#EF4444'; l.style.stroke='#EF4444'; }
+    else if(v===false){ r.style.fill='#12331F'; r.style.stroke='#22C55E'; l.style.stroke='#22C55E'; }
+    else { r.style.fill='#1A3E5A'; r.style.stroke='#5B7FA6'; l.style.stroke='#5B7FA6'; }
+  });
+}
 function loadSvg(){
   fetch('station3.svg?t='+Date.now()).then(function(r){return r.text();}).then(function(t){
     document.getElementById('svgWrap').innerHTML = t.replace(/<\?xml[^>]*\?>/,'');
-    initSvg(); loadMap(); applyCw();
+    initSvg(); addUnitLabels(); loadMap(); applyCw();
   }).catch(function(){});
 }
 
@@ -290,7 +331,7 @@ var TEMPS=[['1# 主变绕组','1# 主变绕组温度'],['1# 主变油面 1','1# 
 /* ================= 厂用电单线图 ================= */
 function auxSvg(){
   function sw(x,y,label){
-    return '<g><rect class="sw" x="'+(x-11)+'" y="'+(y-9)+'" width="22" height="18" rx="4"/>'+
+    return '<g id="sw'+label+'"><rect class="sw" x="'+(x-11)+'" y="'+(y-9)+'" width="22" height="18" rx="4"/>'+
       '<line x1="'+(x-6)+'" y1="'+y+'" x2="'+(x+6)+'" y2="'+y+'" stroke="#7FE3A1" stroke-width="2.2"/>'+
       '<text class="lbl" x="'+(x+14)+'" y="'+(y+4)+'">'+label+'</text></g>';
   }
@@ -481,16 +522,22 @@ function render(){
   document.getElementById('m_qt').innerHTML=fx('公用|全厂发电无功',2)+'<small>MVar</small>';
   document.getElementById('m_cos').textContent=fx('公用|110kV漫宏线_Cos',3);
 
+  [1,2,3].forEach(function(i){
+    var el=document.getElementById('ust'+i); if(!el) return;
+    var st=unitState(i); el.textContent=st;
+    el.setAttribute('fill', st==='发电'?'#7FE3A1':(st==='空载'?'#F6C667':(st==='空转'?'#F59E0B':'#8FA9C4')));
+  });
+  setAuxSw();
   function urow(k,v){ return '<div style="display:flex;justify-content:space-between"><span style="color:#7E9AB8">'+k+'</span><b style="color:#EAF4FF;font-variant-numeric:tabular-nums">'+v+'</b></div>'; }
   document.getElementById('uCards').innerHTML=[1,2,3].map(function(i){
-    var run=on(i+'号机|机组状态');
+    var run=on(i+'号机|机组状态'); var stt=unitState(i);
     var pv=num(i+'号机关键|蜗壳进口压力'), pw=num(i+'号机|有功功率');
     var hp=pv?pv*101.97:null, q=(pw&&hp)?qGen(pw,hp):0, wr=(pw&&pw>0.05&&hp)?3.6*q/pw:null;
     return '<div class="v" style="padding:12px 14px">'+
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">'+
       '<span style="width:9px;height:9px;border-radius:50%;background:'+(run?'#22C55E':'#43536A')+';box-shadow:'+(run?'0 0 10px #22C55E':'none')+'"></span>'+
       '<b style="font-size:14px;color:#EAF4FF">'+i+'# 机组</b>'+
-      '<span style="margin-left:auto;font-size:11.5px;color:'+(run?'#7FE3A1':'#7E9AB8')+'">'+(run?'运行':'停机')+'</span></div>'+
+      '<span style="margin-left:auto;font-size:11.5px;color:'+(stt==='发电'?'#7FE3A1':(stt==='停机'?'#7E9AB8':'#F6C667'))+'">'+stt+'</span></div>'+
       '<div style="display:grid;gap:4px;font-size:12.5px">'+
       urow('有功', fx(i+'号机|有功功率',2)+' MW')+
       urow('无功', fx(i+'号机|无功功率',2)+' MVar')+

@@ -34,6 +34,10 @@ input.eco{width:70px;border:1px solid #D6E1EE;border-radius:8px;padding:2px 6px;
 .chart .ct b small{font-size:11px;font-weight:400;color:#8FA0B5;margin-left:2px}
 .chart svg{width:100%;height:78px;display:block;margin-top:4px}
 .chart .mm{display:flex;justify-content:space-between;font-size:10.5px;color:#A8B5C4}
+.chart{position:relative}
+#wtip{position:fixed;display:none;z-index:99;pointer-events:none;background:rgba(11,61,104,.94);color:#fff;font-size:12px;padding:5px 9px;border-radius:7px;white-space:nowrap;box-shadow:0 4px 14px rgba(11,61,104,.25)}
+#wtip small{font-size:10px;color:#B9D2E8;margin-left:2px}
+#wtip b{font-weight:600;margin-right:6px;color:#9FD4FF}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{padding:7px 6px;border-bottom:1px solid #EEF3F9;text-align:right}
 th:first-child,td:first-child{text-align:left}
@@ -104,6 +108,7 @@ function ecoVal(){
   return v;
 }
 
+var CHART_PAIRS={};
 var CHARTS=[
   ['坝上水位','hup','m',2,'#1F6FB8'],
   ['坝下水位','tw','m',2,'#5FA6E0'],
@@ -155,7 +160,7 @@ function drawCharts(eco){
   var box=document.getElementById('charts');
   var html='';
   CHARTS.forEach(function(c){
-    var key=c[1], vals=[];
+    var key=c[1], vals=[], pairs=[];
     for(var i=0;i<hist.length;i++){
       var v=hist[i][key];
       if(key==='eco') v=hist[i].eco!==undefined?hist[i].eco:eco;
@@ -163,7 +168,7 @@ function drawCharts(eco){
         if(hist[i].qin15!==undefined && hist[i].qin15!==null) v=hist[i].qin15;
         else v=null;
       }
-      if(v!==null&&v!==undefined&&!isNaN(v)) vals.push(Number(v));
+      if(v!==null&&v!==undefined&&!isNaN(v)){ vals.push(Number(v)); pairs.push([hist[i].ts, Number(v)]); }
     }
     var cur=null;
     if(key==='hup') cur=D.hup; else if(key==='tw') cur=D.tw;
@@ -171,7 +176,8 @@ function drawCharts(eco){
     else if(key==='qout') cur=(D.qgen||0)+(D.qsp||0)+eco;
     else if(key==='qgen') cur=D.qgen; else if(key==='qsp') cur=D.qsp;
     else if(key==='eco') cur=eco; else if(key==='pt') cur=D.pt;
-    if(cur!==null) vals.push(Number(cur));
+    if(cur!==null){ vals.push(Number(cur)); pairs.push([Math.floor(Date.now()/1000), Number(cur)]); }
+    CHART_PAIRS[key]=pairs;
     var mn=vals.length?Math.min.apply(null,vals):null, mx=vals.length?Math.max.apply(null,vals):null;
     var svg='';
     if(vals.length>=2){
@@ -183,15 +189,48 @@ function drawCharts(eco){
         var y=h-pad-(h-2*pad)*(vals[j]-lo)/(hi-lo);
         pts.push(x.toFixed(1)+','+y.toFixed(1));
       }
-      svg='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline fill="none" stroke="'+c[4]+'" stroke-width="2" points="'+pts.join(' ')+'"/></svg>';
+      svg='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline fill="none" stroke="'+c[4]+'" stroke-width="2" points="'+pts.join(' ')+'"/><line class="hl" x1="0" y1="0" x2="0" y2="'+h+'" stroke="'+c[4]+'" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0"/></svg>';
     } else {
       svg='<svg viewBox="0 0 440 78"><text x="10" y="44" fill="#A8B5C4" font-size="11">数据不足</text></svg>';
     }
-    html+='<div class="chart"><div class="ct"><span>'+c[0]+'</span><b>'+(cur===null||cur===undefined?'—':Number(cur).toFixed(c[3]))+'<small>'+c[2]+'</small></b></div>'
+    html+='<div class="chart" data-k="'+key+'" data-d="'+c[3]+'" data-u="'+c[2]+'"><div class="ct"><span>'+c[0]+'</span><b>'+(cur===null||cur===undefined?'—':Number(cur).toFixed(c[3]))+'<small>'+c[2]+'</small></b></div>'
       +svg+'<div class="mm"><span>最低 '+(mn===null?'—':mn.toFixed(c[3]))+'</span><span>最高 '+(mx===null?'—':mx.toFixed(c[3]))+'</span></div></div>';
   });
   box.innerHTML=html;
 }
+
+function fmtTs(ts){
+  var d=new Date(ts*1000), p=function(n){return (n<10?'0':'')+n;};
+  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+
+(function bindHover(){
+  var box=document.getElementById('charts');
+  if(!box) return;
+  var tip=document.createElement('div'); tip.id='wtip'; document.body.appendChild(tip);
+  function hide(){ tip.style.display='none'; var hl=box.querySelectorAll('svg .hl'); for(var i=0;i<hl.length;i++) hl[i].setAttribute('opacity','0'); }
+  box.addEventListener('pointermove', function(e){
+    var el=e.target.closest ? e.target.closest('.chart') : null;
+    if(!el){ hide(); return; }
+    var pairs=CHART_PAIRS[el.getAttribute('data-k')]||[];
+    if(pairs.length<2){ hide(); return; }
+    var svg=el.querySelector('svg'); if(!svg){ hide(); return; }
+    var r=svg.getBoundingClientRect();
+    var rel=(e.clientX-r.left)/r.width; if(rel<0) rel=0; if(rel>1) rel=1;
+    var idx=Math.round(rel*(pairs.length-1)); if(idx<0) idx=0; if(idx>pairs.length-1) idx=pairs.length-1;
+    var p=pairs[idx];
+    var hl=svg.querySelector('.hl');
+    if(hl){ var x=4+(440-8)*idx/(pairs.length-1); hl.setAttribute('x1',x); hl.setAttribute('x2',x); hl.setAttribute('opacity','0.6'); }
+    tip.style.display='block';
+    tip.innerHTML='<b>'+fmtTs(p[0])+'</b>'+Number(p[1]).toFixed(Number(el.getAttribute('data-d')))+'<small>'+el.getAttribute('data-u')+'</small>';
+    var tw=tip.offsetWidth, th=tip.offsetHeight;
+    var lx=e.clientX - tw/2, ly=e.clientY - th - 12;
+    if(lx<6) lx=6; if(lx+tw>window.innerWidth-6) lx=window.innerWidth-tw-6;
+    if(ly<6) ly=e.clientY + 16;
+    tip.style.left=lx+'px'; tip.style.top=ly+'px';
+  });
+  box.addEventListener('pointerleave', hide);
+})();
 
 function setLive(ok,msg){
   var el=document.getElementById('live'), t=document.getElementById('livetxt');

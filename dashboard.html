@@ -47,7 +47,10 @@ body{background:#050C18;color:#DCE7F5;font:13px/1.5 -apple-system,"PingFang SC",
 .gw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:800px){.gw{grid-template-columns:repeat(2,1fr)}}
 .gauge{width:100%;height:36px;display:block;overflow:visible}
-table{width:100%;border-collapse:collapse;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+.bd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.bd.on{background:#EF4444;box-shadow:0 0 8px rgba(239,68,68,.85)}
+.bd.off{background:#22C55E;box-shadow:0 0 8px rgba(34,197,94,.65)}
 th,td{padding:5px 6px;border-bottom:1px solid rgba(90,150,220,.12);text-align:left}
 th{color:#6E8CAB;font-weight:500;font-size:11px}
 td.n{text-align:right;font-variant-numeric:tabular-nums;color:#DCE7F5}
@@ -139,7 +142,10 @@ svg .ttl{fill:#8FD6FF;font-size:13px;font-weight:600}
   <div class="page" id="p_all">
     <div class="card">
       <h3>全部测点 <span><input id="q" placeholder="搜索测点名称…"></span></h3>
-      <div style="max-height:70vh;overflow:auto"><table id="allTb"><thead><tr><th>设备</th><th>测点</th><th style="text-align:right">实时值</th></tr></thead><tbody></tbody></table></div>
+      <div class="g g2" style="align-items:start">
+        <div style="max-height:72vh;overflow:auto"><table id="allTb1"><thead><tr><th>设备</th><th>测点</th><th style="text-align:right">实时值</th></tr></thead><tbody></tbody></table></div>
+        <div style="max-height:72vh;overflow:auto"><table id="allTb2"><thead><tr><th>设备</th><th>测点</th><th style="text-align:right">实时值</th></tr></thead><tbody></tbody></table></div>
+      </div>
     </div>
   </div>
 </div>
@@ -524,10 +530,20 @@ function renderAll(){
   var q=document.getElementById('q').value.trim();
   var keys=Object.keys(D).sort();
   if(q) keys=keys.filter(function(k){return k.indexOf(q)>=0;});
-  document.querySelector('#allTb tbody').innerHTML=keys.map(function(k){
-    var p=k.split('|'), v=D[k]; if(typeof v==='boolean') v=v?'合/是':'分/否';
-    return '<tr><td style="color:#6E8CAB">'+p[0]+'</td><td>'+p[1]+'</td><td class="n">'+v+'</td></tr>';
-  }).join('');
+  function rows(arr){
+    return arr.map(function(k){
+      var p=k.split('|'), v=D[k], cell;
+      if(typeof v==='boolean'){
+        cell='<span class="bd '+(v?'on':'off')+'"></span>'+(v?'合 / 是':'分 / 否');
+      }else{
+        cell=v;
+      }
+      return '<tr><td style="color:#6E8CAB">'+p[0]+'</td><td>'+p[1]+'</td><td class="n">'+cell+'</td></tr>';
+    }).join('');
+  }
+  var half=Math.ceil(keys.length/2);
+  document.querySelector('#allTb1 tbody').innerHTML=rows(keys.slice(0,half));
+  document.querySelector('#allTb2 tbody').innerHTML=rows(keys.slice(half));
 }
 document.getElementById('q').addEventListener('input', renderAll);
 

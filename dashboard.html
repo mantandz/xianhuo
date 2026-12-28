@@ -4,58 +4,51 @@
 <title>漫滩水电站 · 实时监控</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#070E1A;color:#DCE7F5;font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-     background-image:radial-gradient(1200px 600px at 15% -10%,rgba(56,189,248,.10),transparent),radial-gradient(900px 500px at 95% 0%,rgba(34,197,94,.07),transparent)}
-.wrap{max-width:1400px;margin:0 auto;padding:12px 14px 28px}
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;background:linear-gradient(90deg,rgba(23,42,71,.95),rgba(14,26,45,.9));
-     border:1px solid rgba(90,150,220,.22);border-radius:14px}
-.logo{font-size:19px;font-weight:700;letter-spacing:.5px;color:#EAF4FF}
-.logo i{font-style:normal;color:#38BDF8}
+body{background:#050C18;color:#DCE7F5;font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:10px 12px 28px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 14px;background:linear-gradient(90deg,rgba(16,34,62,.96),rgba(9,18,33,.9));
+     border:1px solid rgba(90,150,220,.22);border-radius:13px}
+.logo{font-size:18px;font-weight:700;letter-spacing:.5px;color:#EAF4FF}
+.logo i{font-style:normal;color:#38BDF8;font-size:14px;font-weight:400}
 .st{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-size:12px;color:#8FA9C4}
 .st b{color:#7FE3A1;font-variant-numeric:tabular-nums}
-.st .warn b{color:#F6C667}
-.nav{display:flex;gap:8px;margin:12px 0 14px;flex-wrap:wrap}
-.nav button{background:rgba(28,48,78,.85);border:1px solid rgba(90,150,220,.25);color:#A9C2DC;border-radius:10px;
+.st .w b{color:#F6C667}
+.nav{display:flex;gap:8px;margin:11px 0 12px;flex-wrap:wrap}
+.nav button{background:rgba(24,44,74,.85);border:1px solid rgba(90,150,220,.25);color:#A9C2DC;border-radius:10px;
      padding:7px 14px;font-size:13px;cursor:pointer;transition:.15s}
 .nav button:hover{color:#EAF4FF;border-color:rgba(56,189,248,.5)}
 .nav button.on{background:linear-gradient(180deg,#1E7FB8,#135A86);color:#fff;border-color:#38BDF8;box-shadow:0 0 16px rgba(56,189,248,.35)}
 .page{display:none}.page.on{display:block}
-.card{background:rgba(16,29,49,.82);border:1px solid rgba(90,150,220,.18);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card{background:rgba(13,26,46,.82);border:1px solid rgba(90,150,220,.18);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .card h3{font-size:13px;font-weight:600;color:#8FB4D8;letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .card h3 span{font-weight:400;font-size:11.5px;color:#5E7C9A}
 .g{display:grid;gap:10px}
 .g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
 @media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
-.v{background:rgba(24,42,68,.75);border:1px solid rgba(90,150,220,.14);border-radius:11px;padding:9px 11px}
+.v{background:rgba(21,39,64,.72);border:1px solid rgba(90,150,220,.14);border-radius:11px;padding:8px 11px}
 .v .k{font-size:11.5px;color:#7E9AB8}
-.v .n{font-size:19px;font-weight:600;color:#EAF4FF;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.v .n{font-size:18px;font-weight:600;color:#EAF4FF;font-variant-numeric:tabular-nums;letter-spacing:.3px}
 .v .n small{font-size:11px;font-weight:400;color:#7E9AB8;margin-left:3px}
 .v.hi .n{color:#7FE3A1}.v.warn .n{color:#F6C667}
 .lights{display:flex;flex-wrap:wrap;gap:6px}
-.lt{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#93AAC4;background:rgba(24,42,68,.6);border-radius:7px;padding:3px 8px}
+.lt{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#93AAC4;background:rgba(21,39,64,.6);border-radius:7px;padding:3px 8px}
 .lt i{width:7px;height:7px;border-radius:50%;background:#3B4C63;display:inline-block}
 .lt.on{color:#CDE7D8}.lt.on i{background:#22C55E;box-shadow:0 0 7px #22C55E}
 .lt.off i{background:#43536A}
-svg{width:100%;height:auto;display:block}
-.wire{stroke:#2E6E9E;stroke-width:2;fill:none}
-.bus{stroke:#38BDF8;stroke-width:5;stroke-linecap:round}
-.busT{fill:#8FD6FF;font-size:13px;font-weight:600}
-.sw rect{fill:#2A3E5C;stroke:#5B7FA6;stroke-width:1.5}
-.sw.on rect{fill:#1E7B4F;stroke:#22C55E}
-.sw circle{fill:#1B2C44;stroke:#5B7FA6;stroke-width:1.5}
-.sw.on circle{fill:#22C55E;stroke:#7FE3A1}
-.lbl{fill:#A9C2DC;font-size:11px}
-.val{fill:#EAF4FF;font-size:12px;font-weight:600}
-.unit{fill:#6E8CAB;font-size:10px}
-.gen{fill:#16283F;stroke:#5B7FA6;stroke-width:2}
-.gen.on{stroke:#22C55E;fill:#12321F}
-.gtxt{fill:#8FD6FF;font-size:12px;font-weight:600}
+#svgWrap svg{width:100%;height:auto;display:block;border-radius:10px}
+.gw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:800px){.gw{grid-template-columns:repeat(2,1fr)}}
+.gauge{width:100%;height:auto}
+.gv{fill:#EAF4FF;font-size:15px;font-weight:600;text-anchor:middle}
+.gk{fill:#7E9AB8;font-size:9px;text-anchor:middle}
+.gt{fill:#7E9AB8;font-size:10px}
+.bar{height:7px;border-radius:4px;background:rgba(90,150,220,.16);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1E7FB8,#38BDF8)}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{padding:5px 6px;border-bottom:1px solid rgba(90,150,220,.12);text-align:left}
 th{color:#6E8CAB;font-weight:500;font-size:11px}
 td.n{text-align:right;font-variant-numeric:tabular-nums;color:#DCE7F5}
-.pill{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11px;background:rgba(56,189,248,.14);color:#8FD6FF}
-#q{background:rgba(24,42,68,.9);border:1px solid rgba(90,150,220,.25);color:#DCE7F5;border-radius:9px;padding:6px 10px;font-size:12px;width:220px}
+#q{background:rgba(21,39,64,.9);border:1px solid rgba(90,150,220,.25);color:#DCE7F5;border-radius:9px;padding:6px 10px;font-size:12px;width:220px}
 </style></head><body>
 <div class="wrap">
   <div class="top">
@@ -63,9 +56,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;color:#DCE7F5}
     <div class="st">
       <div>全厂有功 <b id="t_pt">—</b> MW</div>
       <div>全厂无功 <b id="t_qt">—</b> MVar</div>
-      <div>线路有功 <b id="t_p">—</b> MW</div>
-      <div class="warn">坝上 <b id="t_hup">—</b> m</div>
-      <div class="warn">尾水 <b id="t_tw">—</b> m</div>
+      <div>线路 <b id="t_p">—</b> MW</div>
+      <div class="w">坝上 <b id="t_hup">—</b> m</div>
+      <div class="w">尾水 <b id="t_tw">—</b> m</div>
       <div>更新 <b id="t_ts">—</b></div>
     </div>
   </div>
@@ -80,138 +73,31 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;color:#DCE7F5}
     <button data-p="all">全部测点</button>
   </div>
 
-  <!-- 主接线 -->
   <div class="page on" id="p_main">
-    <div class="card">
-      <h3>主接线图 <span>110kV 漫宏线 · 1/2 号主变 · 3 台机组</span></h3>
-      <svg viewBox="0 0 1000 600">
-        <!-- 线路 -->
-        <text x="470" y="20" class="busT">漫宏线 110kV</text>
-        <line class="wire" x1="500" y1="28" x2="500" y2="56"/>
-        <g class="sw" id="s1516"><rect x="490" y="56" width="20" height="16" rx="3"/><circle cx="500" cy="64" r="4"/><text x="518" y="68" class="lbl">1516</text></g>
-        <line class="wire" x1="500" y1="72" x2="500" y2="96"/>
-        <g class="sw" id="s151"><rect x="490" y="96" width="20" height="16" rx="3"/><circle cx="500" cy="104" r="4"/><text x="518" y="108" class="lbl">151</text></g>
-        <line class="wire" x1="500" y1="112" x2="500" y2="136"/>
-        <g class="sw" id="s1511"><rect x="490" y="136" width="20" height="16" rx="3"/><circle cx="500" cy="144" r="4"/><text x="518" y="148" class="lbl">1511</text></g>
-        <line class="wire" x1="500" y1="152" x2="500" y2="178"/>
-        <text x="60" y="176" class="busT">110kV I 母</text>
-        <line class="bus" x1="120" y1="182" x2="880" y2="182"/>
-        <text x="893" y="186" class="busT">II 母</text>
-
-        <!-- 线路电参 -->
-        <text x="640" y="52" class="val">U <tspan id="v_lu">—</tspan> kV</text>
-        <text x="640" y="70" class="val">P <tspan id="v_lp">—</tspan> MW</text>
-        <text x="640" y="88" class="val">Q <tspan id="v_lq">—</tspan> MVar</text>
-        <text x="640" y="106" class="val">F <tspan id="v_lf">—</tspan> Hz</text>
-        <text x="640" y="124" class="val">I <tspan id="v_li">—</tspan> A</text>
-
-        <!-- 1# 主变 -->
-        <line class="wire" x1="330" y1="182" x2="330" y2="206"/>
-        <g class="sw" id="s1011"><rect x="320" y="206" width="20" height="16" rx="3"/><circle cx="330" cy="214" r="4"/><text x="250" y="218" class="lbl">1011</text></g>
-        <line class="wire" x1="330" y1="222" x2="330" y2="240"/>
-        <g class="sw" id="s101"><rect x="320" y="240" width="20" height="16" rx="3"/><circle cx="330" cy="248" r="4"/><text x="250" y="252" class="lbl">101</text></g>
-        <line class="wire" x1="330" y1="256" x2="330" y2="276"/>
-        <g id="t1"><circle cx="330" cy="296" r="20" class="gen"/><circle cx="330" cy="322" r="20" class="gen"/><text x="352" y="312" class="lbl">#1 主变</text></g>
-        <line class="wire" x1="330" y1="342" x2="330" y2="362"/>
-        <text x="150" y="330" class="val">T1 <tspan id="v_t1">—</tspan> ℃</text>
-        <text x="150" y="348" class="val">P <tspan id="v_t1p">—</tspan> MW</text>
-        <text x="150" y="366" class="val">Q <tspan id="v_t1q">—</tspan> MVar</text>
-
-        <!-- 2# 主变 -->
-        <line class="wire" x1="640" y1="182" x2="640" y2="206"/>
-        <g class="sw" id="s1021"><rect x="630" y="206" width="20" height="16" rx="3"/><circle cx="640" cy="214" r="4"/><text x="660" y="218" class="lbl">1021</text></g>
-        <line class="wire" x1="640" y1="222" x2="640" y2="240"/>
-        <g class="sw" id="s102"><rect x="630" y="240" width="20" height="16" rx="3"/><circle cx="640" cy="248" r="4"/><text x="660" y="252" class="lbl">102</text></g>
-        <line class="wire" x1="640" y1="256" x2="640" y2="276"/>
-        <g id="t2"><circle cx="640" cy="296" r="20" class="gen"/><circle cx="640" cy="322" r="20" class="gen"/><text x="662" y="312" class="lbl">#2 主变</text></g>
-        <line class="wire" x1="640" y1="342" x2="640" y2="362"/>
-        <text x="700" y="330" class="val">T2 <tspan id="v_t2">—</tspan> ℃</text>
-        <text x="700" y="348" class="val">P <tspan id="v_t2p">—</tspan> MW</text>
-        <text x="700" y="366" class="val">Q <tspan id="v_t2q">—</tspan> MVar</text>
-
-        <!-- 10kV 母线 -->
-        <text x="60" y="376" class="busT">10kV I 母</text>
-        <line class="bus" x1="150" y1="382" x2="520" y2="382"/>
-        <text x="560" y="376" class="busT">10kV II 母</text>
-        <line class="bus" x1="540" y1="382" x2="900" y2="382"/>
-        <text x="150" y="400" class="unit">Uab <tspan id="v_b1" class="val">—</tspan> kV</text>
-        <text x="540" y="400" class="unit">Uab <tspan id="v_b2" class="val">—</tspan> kV</text>
-
-        <!-- 1 号机 -->
-        <line class="wire" x1="230" y1="382" x2="230" y2="410"/>
-        <g class="sw" id="s9011"><rect x="220" y="410" width="20" height="16" rx="3"/><circle cx="230" cy="418" r="4"/><text x="186" y="422" class="lbl">9011</text></g>
-        <line class="wire" x1="230" y1="426" x2="230" y2="448"/>
-        <g class="sw" id="s911"><rect x="220" y="448" width="20" height="16" rx="3"/><circle cx="230" cy="456" r="4"/><text x="186" y="460" class="lbl">911</text></g>
-        <line class="wire" x1="230" y1="464" x2="230" y2="486"/>
-        <circle id="g1" cx="230" cy="508" r="22" class="gen"/><text x="230" y="513" class="gtxt" text-anchor="middle">G1</text>
-        <text x="120" y="545" class="val">P <tspan id="v_g1p">—</tspan> MW</text>
-        <text x="200" y="545" class="val">Q <tspan id="v_g1q">—</tspan> MVar</text>
-        <text x="150" y="570" class="lbl" id="v_g1s">—</text>
-
-        <!-- 2 号机 -->
-        <line class="wire" x1="410" y1="382" x2="410" y2="410"/>
-        <g class="sw" id="s921"><rect x="400" y="410" width="20" height="16" rx="3"/><circle cx="410" cy="418" r="4"/><text x="366" y="422" class="lbl">921</text></g>
-        <line class="wire" x1="410" y1="426" x2="410" y2="448"/>
-        <circle id="g2" cx="410" cy="472" r="22" class="gen"/><text x="410" y="477" class="gtxt" text-anchor="middle">G2</text>
-        <text x="300" y="510" class="val">P <tspan id="v_g2p">—</tspan> MW</text>
-        <text x="380" y="510" class="val">Q <tspan id="v_g2q">—</tspan> MVar</text>
-        <text x="330" y="535" class="lbl" id="v_g2s">—</text>
-
-        <!-- 3 号机 -->
-        <line class="wire" x1="720" y1="382" x2="720" y2="410"/>
-        <g class="sw" id="s931"><rect x="710" y="410" width="20" height="16" rx="3"/><circle cx="720" cy="418" r="4"/><text x="676" y="422" class="lbl">931</text></g>
-        <line class="wire" x1="720" y1="426" x2="720" y2="448"/>
-        <circle id="g3" cx="720" cy="472" r="22" class="gen"/><text x="720" y="477" class="gtxt" text-anchor="middle">G3</text>
-        <text x="610" y="510" class="val">P <tspan id="v_g3p">—</tspan> MW</text>
-        <text x="690" y="510" class="val">Q <tspan id="v_g3q">—</tspan> MVar</text>
-        <text x="640" y="535" class="lbl" id="v_g3s">—</text>
-
-        <!-- 厂用 -->
-        <line class="wire" x1="860" y1="382" x2="860" y2="420"/>
-        <g class="sw" id="s953"><rect x="850" y="420" width="20" height="16" rx="3"/><circle cx="860" cy="428" r="4"/><text x="876" y="432" class="lbl">953</text></g>
-        <line class="wire" x1="860" y1="436" x2="860" y2="460"/>
-        <rect x="838" y="460" width="44" height="26" rx="5" class="gen"/><text x="860" y="477" class="lbl" text-anchor="middle">厂用</text>
-      </svg>
-      <div class="g g4" style="margin-top:10px">
-        <div class="v"><div class="k">110kV 母线电压 Uab</div><div class="n" id="m_uab">—<small>kV</small></div></div>
-        <div class="v"><div class="k">全厂有功</div><div class="n" id="m_pt">—<small>MW</small></div></div>
-        <div class="v"><div class="k">全厂无功</div><div class="n" id="m_qt">—<small>MVar</small></div></div>
-        <div class="v"><div class="k">功率因数</div><div class="n" id="m_cos">—</div></div>
-      </div>
+    <div class="card" style="padding:8px">
+      <div id="svgWrap"></div>
+    </div>
+    <div class="g g4">
+      <div class="v"><div class="k">110kV 母线电压 Uab</div><div class="n" id="m_uab">—</div></div>
+      <div class="v"><div class="k">全厂有功</div><div class="n" id="m_pt">—</div></div>
+      <div class="v"><div class="k">全厂无功</div><div class="n" id="m_qt">—</div></div>
+      <div class="v"><div class="k">功率因数</div><div class="n" id="m_cos">—</div></div>
     </div>
   </div>
 
-  <!-- 机组页 -->
   <div class="page" id="p_u1"></div>
   <div class="page" id="p_u2"></div>
   <div class="page" id="p_u3"></div>
 
-  <!-- 水系统 -->
   <div class="page" id="p_water">
-    <div class="card">
-      <h3>水位 / 水情</h3>
-      <div class="g g4">
-        <div class="v hi"><div class="k">坝上水位</div><div class="n" id="w_hup">—<small>m</small></div></div>
-        <div class="v"><div class="k">尾水水位</div><div class="n" id="w_tw">—<small>m</small></div></div>
-        <div class="v"><div class="k">渗漏集水井</div><div class="n" id="w_leak">—<small>m</small></div></div>
-        <div class="v"><div class="k">防水淹厂房水位</div><div class="n" id="w_flood">—<small>m</small></div></div>
-        <div class="v"><div class="k">空压机气罐压力</div><div class="n" id="w_air">—<small>MPa</small></div></div>
-        <div class="v"><div class="k">生态放水管调流阀</div><div class="n" id="w_eco">—<small>%</small></div></div>
-        <div class="v"><div class="k">保护阀室阀前压力</div><div class="n" id="w_pv">—<small>MPa</small></div></div>
-        <div class="v"><div class="k">保护阀室阀开度</div><div class="n" id="w_pvo">—<small>%</small></div></div>
-      </div>
+    <div class="card"><h3>大坝水位 / 闸门示意 <span>按实时水位与开度绘制</span></h3>
+      <div id="damBox"></div>
     </div>
-    <div class="card">
-      <h3>坝区闸门开度</h3>
-      <div class="g g3" id="gatesBox"></div>
-    </div>
-    <div class="card">
-      <h3>主变温度</h3>
-      <div class="g g3" id="tempBox"></div>
-    </div>
+    <div class="card"><h3>水位 / 水情</h3><div class="g g4" id="wBox"></div></div>
+    <div class="card"><h3>坝区闸门开度</h3><div class="g g3" id="gatesBox"></div></div>
+    <div class="card"><h3>主变温度</h3><div class="g g3" id="tempBox"></div></div>
   </div>
 
-  <!-- 全站电气 -->
   <div class="page" id="p_sys">
     <div class="card"><h3>110kV 漫宏线</h3><div class="g g4" id="lineBox"></div></div>
     <div class="card"><h3>#1 主变高压侧</h3><div class="g g4" id="t1Box"></div></div>
@@ -219,7 +105,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;color:#DCE7F5}
     <div class="card"><h3>厂用电 / 10kV</h3><div class="g g4" id="auxBox"></div></div>
   </div>
 
-  <!-- 全部测点 -->
   <div class="page" id="p_all">
     <div class="card">
       <h3>全部测点 <span><input id="q" placeholder="搜索测点名称…"></span></h3>
@@ -229,57 +114,122 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;color:#DCE7F5}
 </div>
 
 <script>
-var D={}, TS=0;
-function g(k){ return D[k]; }
+var D={}, CW={}, TS=0;
 function num(k){ var v=D[k]; if(v===null||v===undefined||v==='') return null; var f=parseFloat(v); return isNaN(f)?null:f; }
 function fx(k,d){ var f=num(k); return f===null?'—':f.toFixed(d===undefined?2:d); }
 function on(k){ var v=D[k]; return v===true||v==='true'||v===1||v==='1'; }
 function setTxt(id,t){ var e=document.getElementById(id); if(e) e.textContent=t; }
 
-/* ---- 机组页渲染 ---- */
+/* ================= 主接线 SVG ================= */
+var svgTxt={}, svgDrv=[], svgCol=[], svgReady=false;
+function initSvg(){
+  var root=document.getElementById('svgWrap');
+  if(!root.querySelector('svg')) return;
+  root.querySelectorAll('[id]').forEach(function(el){
+    var tx=el.querySelector('text');
+    if(tx) svgTxt[el.id]=tx;
+  });
+  root.querySelectorAll('g[id]').forEach(function(g){
+    var md=g.querySelector('metadata');
+    if(!md) return;
+    Array.prototype.forEach.call(md.children, function(d){
+      if(d.localName!=='driver') return;
+      var type=d.getAttribute('drivertype'), paras=d.getAttribute('paras')||'';
+      if(type==='125'){
+        var m=/expr:"([^"]*)"/.exec(paras);
+        if(m) svgDrv.push({el:g, expr:m[1]});
+      }else if(type==='144'){
+        var conds=[], re=/\{expr:"([^"]*)",color:"([^"]*)"\}/g, mm;
+        while((mm=re.exec(paras))) conds.push({expr:mm[1], color:mm[2]});
+        if(conds.length) svgCol.push({el:g, conds:conds});
+      }
+    });
+  });
+  svgReady=true;
+}
+function applyCw(){
+  if(!svgReady) return;
+  var t=CW.txt||{}, d=CW.drv||{};
+  for(var k in t){
+    var el=svgTxt[k]; if(!el) continue;
+    var v=t[k];
+    el.textContent = (typeof v==='number') ? v.toFixed(2) : (v===null||v===undefined?'':v);
+  }
+  svgDrv.forEach(function(o){ o.el.style.display = d[o.expr] ? '' : 'none'; });
+  svgCol.forEach(function(o){
+    var c=null;
+    o.conds.forEach(function(cd){ if(d[cd.expr]) c=cd.color; });
+    if(c) o.el.querySelectorAll('ellipse,circle,path,rect,line').forEach(function(s){
+      if(s.tagName==='ellipse'||s.tagName==='circle') s.setAttribute('fill',c); else s.setAttribute('stroke',c);
+    });
+  });
+}
+function loadSvg(){
+  fetch('station3.svg?t='+Date.now()).then(function(r){return r.text();}).then(function(t){
+    document.getElementById('svgWrap').innerHTML = t.replace(/<\?xml[^>]*\?>/,'');
+    initSvg(); applyCw();
+  }).catch(function(){});
+}
+
+/* ================= 仪表 / 图形 ================= */
+function gauge(id,label,unit,max){
+  return '<svg class="gauge" viewBox="0 0 120 74">'+
+    '<path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="#1E3550" stroke-width="9" stroke-linecap="round"/>'+
+    '<path id="ga_'+id+'" d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="#38BDF8" stroke-width="9" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>'+
+    '<text id="gv_'+id+'" class="gv" x="60" y="54">—</text>'+
+    '<text class="gk" x="60" y="70">'+label+(unit?' ('+unit+')':'')+'</text>'+
+    '</svg>';
+}
+function setGauge(id,v,max){
+  var a=document.getElementById('ga_'+id), t=document.getElementById('gv_'+id);
+  if(!a) return;
+  var r = (v===null||isNaN(v))?0:Math.max(0,Math.min(1,v/max));
+  a.setAttribute('stroke-dashoffset', (150.8*(1-r)).toFixed(1));
+  a.setAttribute('stroke', r>0.9?'#F6C667':'#38BDF8');
+  if(t) t.textContent = (v===null||isNaN(v))?'—':v.toFixed(2);
+}
+
 function unitPage(i){
   var K=i+'号机关键', M=i+'号机';
-  var html='';
-  html+='<div class="card"><h3>'+i+'号机组 · 状态 <span id="us'+i+'"></span></h3><div class="lights">';
+  var h='';
+  h+='<div class="card"><h3>'+i+'号机组 · 仪表</h3><div class="gw">'+
+     gauge(i+'p','有功功率','MW',25)+gauge(i+'q','无功功率','MVar',15)+
+     gauge(i+'g','导叶开度','%',100)+gauge(i+'n','转速','%',120)+'</div></div>';
+  h+='<div class="card"><h3>'+i+'号机组 · 状态</h3><div class="lights">';
   [['机组状态',M+'|机组状态'],['出口断路器',K+'|出口断路器合位'],['出口隔离开关',K+'|出口隔离开关合位'],
    ['灭磁开关',K+'|灭磁开关合位'],['励磁变隔离开关',K+'|励磁变隔离开关合位'],['AVC 投入',K+'|AVC投入状态'],
    ['有功闭环',K+'|机组有功闭环状态'],['无功闭环',K+'|机组无功闭环状态']].forEach(function(x){
-    html+='<span class="lt" data-on="'+x[1]+'"><i></i>'+x[0]+'</span>';
+    h+='<span class="lt" data-on="'+x[1]+'"><i></i>'+x[0]+'</span>';
   });
-  html+='</div></div>';
-
-  html+='<div class="card"><h3>电参</h3><div class="g g4">';
+  h+='</div></div>';
+  h+='<div class="card"><h3>电参</h3><div class="g g4">';
   [['机端电压 Ua',K+'|发电机机端电压Ua','kV',2],['机端电压 Ub',K+'|发电机机端电压Ub','kV',2],['机端电压 Uc',K+'|发电机机端电压Uc','kV',2],
    ['机端电压 Uab',K+'|发电机机端电压Uab','kV',2],['机端电压 Ubc',K+'|发电机机端电压Ubc','kV',2],['机端电压 Uca',K+'|发电机机端电压Uca','kV',2],
    ['机端电流 Ia',K+'|发电机机端电流Ia','A',1],['机端电流 Ib',K+'|发电机机端电流Ib','A',1],['机端电流 Ic',K+'|发电机机端电流Ic','A',1],
    ['有功功率',K+'|发电机有功功率','MW',2],['无功功率',K+'|发电机无功功率','MVar',2],['功率因数',K+'|采样表Cos','',2],
    ['频率',K+'|采样表F','Hz',2],['转速',K+'|电气测速','%',1],['导叶开度',K+'|调速器导叶开度','%',1],
    ['励磁电流',K+'|励磁电流','A',1],['励磁电压',K+'|励磁电压','V',1],['机组有功(LCU)',M+'|有功功率','MW',2]].forEach(function(x){
-    html+='<div class="v"><div class="k">'+x[0]+'</div><div class="n"><span data-f="'+x[1]+'" data-d="'+x[3]+'">—</span><small>'+x[2]+'</small></div></div>';
+    h+='<div class="v"><div class="k">'+x[0]+'</div><div class="n"><span data-f="'+x[1]+'" data-d="'+x[3]+'">—</span><small>'+x[2]+'</small></div></div>';
   });
-  html+='</div></div>';
-
-  html+='<div class="card"><h3>水机 / 辅助设备</h3><div class="g g4">';
+  h+='</div></div>';
+  h+='<div class="card"><h3>水机 / 辅助设备</h3><div class="g g4">';
   [['蜗壳进口压力',K+'|蜗壳进口压力','MPa',3],['顶盖压力',K+'|顶盖压力','MPa',3],['尾水出口压力',K+'|尾水出口压力','MPa',3],
    ['进水阀前压力',K+'|进水阀前压力','MPa',3],['进水阀 1# 油压',K+'|进水阀1#油压','MPa',2],['调速器压力罐油压',K+'|调速器压力罐油压','MPa',2],
    ['进水阀回油箱油位',K+'|进水阀回油箱油位','mm',1],['技术供水流量',K+'|技术供水总进水管流量','m³/h',1],
    ['技术供水温度',K+'|技术供水总进水管温度','℃',1],['技术供水压力',K+'|技术供水总进水管压力','MPa',3],
    ['导叶开度(LCU)',M+'|导叶开度','%',1],['转速(LCU)',M+'|转速','%',2]].forEach(function(x){
-    html+='<div class="v"><div class="k">'+x[0]+'</div><div class="n"><span data-f="'+x[1]+'" data-d="'+x[3]+'">—</span><small>'+x[2]+'</small></div></div>';
+    h+='<div class="v"><div class="k">'+x[0]+'</div><div class="n"><span data-f="'+x[1]+'" data-d="'+x[3]+'">—</span><small>'+x[2]+'</small></div></div>';
   });
-  html+='</div></div>';
-
-  html+='<div class="card"><h3>耗水率 <span>蜗壳压力 → 水头，配合有功查流量曲线</span></h3><div class="g g4">'+
+  h+='</div></div>';
+  h+='<div class="card"><h3>耗水率 <span>蜗壳压力 → 水头，配合有功查流量曲线</span></h3><div class="g g4">'+
     '<div class="v hi"><div class="k">蜗壳水头</div><div class="n"><span id="hp'+i+'">—</span><small>m</small></div></div>'+
     '<div class="v"><div class="k">发电流量</div><div class="n"><span id="qq'+i+'">—</span><small>m³/s</small></div></div>'+
     '<div class="v hi"><div class="k">耗水率</div><div class="n"><span id="wr'+i+'">—</span><small>m³/kWh</small></div></div>'+
     '<div class="v"><div class="k">导叶 / 转速</div><div class="n"><span id="ds'+i+'">—</span></div></div></div></div>';
-  document.getElementById('p_u'+i).innerHTML=html;
+  document.getElementById('p_u'+i).innerHTML=h;
 }
 
-/* ---- 流量曲线（与 water_snap 一致） ---- */
-var PH=[140,145,150,155,160,165,168];
-var PP=[0,5,6,10,15,20,25];
+var PH=[140,145,150,155,160,165,168], PP=[0,5,6,10,15,20,25];
 var PQ=[[1,1,0.9,0.9,0.9,0.9,0.8],[5.8,5.6,5.4,5.2,5.1,4.9,4.8],[6.2,6,5.8,5.6,5.5,5.3,5.2],
         [9.2,8.9,8.6,8.3,8.1,7.8,7.7],[12.6,12.2,11.8,11.4,11.1,10.7,10.5],[16.2,15.7,15.2,14.7,14.2,13.8,13.5],
         [19.9,19.2,18.6,18,17.4,16.9,16.6]];
@@ -313,6 +263,16 @@ function buildStatic(){
   TEMPS.forEach(function(t){ h+='<div class="v"><div class="k">'+t[0]+'</div><div class="n"><span data-f="公用|'+t[1]+'" data-d="1">—</span><small>℃</small></div></div>'; });
   document.getElementById('tempBox').innerHTML=h;
 
+  document.getElementById('wBox').innerHTML=
+    '<div class="v hi"><div class="k">坝上水位</div><div class="n" id="w_hup">—</div></div>'+
+    '<div class="v"><div class="k">尾水水位</div><div class="n" id="w_tw">—</div></div>'+
+    '<div class="v"><div class="k">渗漏集水井</div><div class="n" id="w_leak">—</div></div>'+
+    '<div class="v"><div class="k">防水淹厂房水位</div><div class="n" id="w_flood">—</div></div>'+
+    '<div class="v"><div class="k">空压机气罐压力</div><div class="n" id="w_air">—</div></div>'+
+    '<div class="v"><div class="k">生态放水管调流阀</div><div class="n" id="w_eco">—</div></div>'+
+    '<div class="v"><div class="k">保护阀室阀前压力</div><div class="n" id="w_pv">—</div></div>'+
+    '<div class="v"><div class="k">保护阀室阀开度</div><div class="n" id="w_pvo">—</div></div>';
+
   function mkBox(list,id){
     document.getElementById(id).innerHTML=list.map(function(x){
       return '<div class="v"><div class="k">'+x[0]+'</div><div class="n"><span data-f="'+x[1]+'" data-d="'+x[3]+'">—</span><small>'+x[2]+'</small></div></div>';
@@ -336,7 +296,39 @@ function buildStatic(){
          ['401 进线 P','公用|401有功功率','MW',2],['405 进线 P','公用|405有功功率','MW',2],['402 进线 P','公用|402有功功率','MW',2]],'auxBox');
 }
 
-/* ---- 数据渲染 ---- */
+/* 坝剖面示意 */
+function damSvg(){
+  var hup=num('公用|大坝水位计算值')||1442.9, tw=num('公用|电站尾水水位')||1278.2;
+  var gates=GATES.map(function(g){ return num('公用|'+g[1])||0; });
+  var y1=120-clamp((hup-1425)/25,0,1)*80;      // 上游水位线
+  var y2=120-clamp((tw-1265)/25,0,1)*40;       // 下游水位
+  var s='<svg viewBox="0 0 900 300" style="width:100%;height:auto">';
+  s+='<rect x="0" y="0" width="900" height="300" fill="#07111F"/>';
+  // 山体/坝
+  s+='<path d="M0 120 L330 120 L330 130 L400 200 L400 300 L0 300 Z" fill="#0E2238"/>';
+  s+='<path d="M400 200 L470 120 L470 130 L470 300 L400 300 Z" fill="#123048"/>';
+  s+='<rect x="330" y="120" width="70" height="180" fill="#16405C"/>';
+  // 上游水
+  s+='<rect x="0" y="'+y1+'" width="330" height="'+(300-y1)+'" fill="rgba(56,189,248,.28)"/>';
+  s+='<line x1="0" y1="'+y1+'" x2="330" y2="'+y1+'" stroke="#38BDF8" stroke-width="2"/>';
+  // 下游水
+  s+='<rect x="470" y="'+y2+'" width="430" height="'+(300-y2)+'" fill="rgba(56,189,248,.18)"/>';
+  s+='<line x1="470" y1="'+y2+'" x2="900" y2="'+y2+'" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  // 闸门柱
+  gates.forEach(function(v,i){
+    var x=480+i*62, hgt=Math.max(2, v/100*110);
+    s+='<rect x="'+x+'" y="'+(120)+'" width="34" height="110" fill="#0E2238" stroke="#2E6E9E"/>';
+    s+='<rect x="'+x+'" y="'+(120+110-hgt)+'" width="34" height="'+hgt+'" fill="rgba(56,189,248,.55)"/>';
+    s+='<text x="'+(x+17)+'" y="245" fill="#8FB4D8" font-size="11" text-anchor="middle">'+GATES[i][0].replace('闸','')+'</text>';
+    s+='<text x="'+(x+17)+'" y="262" fill="#EAF4FF" font-size="11" text-anchor="middle">'+v.toFixed(1)+'%</text>';
+  });
+  s+='<text x="12" y="'+(y1-8)+'" fill="#8FD6FF" font-size="13">坝上 '+hup.toFixed(2)+' m</text>';
+  s+='<text x="600" y="'+(y2-8)+'" fill="#8FD6FF" font-size="13">尾水 '+tw.toFixed(2)+' m</text>';
+  s+='</svg>';
+  return s;
+}
+
+/* ================= 渲染 ================= */
 function render(){
   setTxt('t_pt', fx('公用|全厂发电有功',2));
   setTxt('t_qt', fx('公用|全厂发电无功',2));
@@ -345,52 +337,18 @@ function render(){
   setTxt('t_tw', fx('公用|电站尾水水位',2));
   setTxt('t_ts', new Date(TS*1000).toLocaleTimeString('zh-CN',{hour12:false}));
 
-  // 通用 data-f
   document.querySelectorAll('[data-f]').forEach(function(el){
     el.textContent=fx(el.getAttribute('data-f'), parseInt(el.getAttribute('data-d')||'2',10));
   });
-  // 灯
   document.querySelectorAll('.lt').forEach(function(el){
     var k=el.getAttribute('data-on');
     el.classList.toggle('on', on(k)); el.classList.toggle('off', !on(k));
   });
 
-  // 主接线开关
-  [['s1516','公用|110kV漫宏线 线路侧隔离开关1516合位'],['s151','公用|110kV漫宏线断路器151合位'],
-   ['s1511','公用|110kV漫宏线 母线侧隔离开关1511合位'],['s1011','公用|1#主变高压侧隔离开关1011合位'],
-   ['s101','公用|1#主变高压侧断路器101合位'],['s1021','公用|2#主变高压侧隔离开关1021合位'],
-   ['s102','公用|2#主变高压侧断路器102合位'],['s9011','公用|1#主变低压侧隔离开关9011合位'],
-   ['s921','2号机关键|出口断路器合位'],['s931','3号机关键|出口断路器合位'],['s953','公用|2#主变低压侧隔离开关9022合位']].forEach(function(x){
-    var e=document.getElementById(x[0]); if(e) e.classList.toggle('on', on(x[1]));
-  });
-  // 机组圆形
-  for(var i=1;i<=3;i++){
-    var ge=document.getElementById('g'+i); if(ge) ge.classList.toggle('on', on(i+'号机|机组状态'));
-    var se=document.getElementById('v_g'+i+'s');
-    if(se) se.textContent = on(i+'号机|机组状态') ? '运行 · 出口断路器'+(on(i+'号机关键|出口断路器合位')?'合':'分') : '停机';
-  }
-  // 主接线数值
-  setTxt('v_lu', fx('公用|110kV漫宏线_Uab',1));
-  setTxt('v_lp', fx('公用|110kV漫宏线_Pz',2));
-  setTxt('v_lq', fx('公用|110kV漫宏线_Qz',2));
-  setTxt('v_lf', fx('公用|110kV漫宏线_F',2));
-  setTxt('v_li', fx('公用|110kV漫宏线_Ia',1));
-  setTxt('v_t1', fx('公用|1# 主变绕组温度',1));
-  setTxt('v_t1p', fx('公用|1#主变高压侧_Pz',2));
-  setTxt('v_t1q', fx('公用|1#主变高压侧_Qz',2));
-  setTxt('v_t2', fx('公用|2# 主变绕组温度',1));
-  setTxt('v_t2p', fx('公用|2#主变高压侧_Pz',2));
-  setTxt('v_t2q', fx('公用|2#主变高压侧_Qz',2));
-  setTxt('v_b1', fx('公用|10kV I段母线PT柜Ua',2));
-  setTxt('v_b2', fx('公用|10kV II段母线PT柜Ua',2));
-  for(i=1;i<=3;i++){
-    setTxt('v_g'+i+'p', fx(i+'号机|有功功率',2));
-    setTxt('v_g'+i+'q', fx(i+'号机|无功功率',2));
-  }
-  setTxt('m_uab', fx('公用|110kV漫宏线_Uab',1)); document.getElementById('m_uab').innerHTML=fx('公用|110kV漫宏线_Uab',1)+'<small>kV</small>';
+  document.getElementById('m_uab').innerHTML=fx('公用|110kV漫宏线_Uab',1)+'<small>kV</small>';
   document.getElementById('m_pt').innerHTML=fx('公用|全厂发电有功',2)+'<small>MW</small>';
   document.getElementById('m_qt').innerHTML=fx('公用|全厂发电无功',2)+'<small>MVar</small>';
-  setTxt('m_cos', fx('公用|110kV漫宏线_Cos',3));
+  document.getElementById('m_cos').textContent=fx('公用|110kV漫宏线_Cos',3);
 
   // 水系统
   document.getElementById('w_hup').innerHTML=fx('公用|大坝水位计算值',2)+'<small>m</small>';
@@ -401,9 +359,14 @@ function render(){
   document.getElementById('w_eco').innerHTML=fx('公用|生态放水管调流阀开度',1)+'<small>%</small>';
   document.getElementById('w_pv').innerHTML=fx('公用|保护阀室阀前压力',3)+'<small>MPa</small>';
   document.getElementById('w_pvo').innerHTML=fx('公用|保护阀室阀开度',1)+'<small>%</small>';
+  document.getElementById('damBox').innerHTML=damSvg();
 
-  // 耗水率
-  for(i=1;i<=3;i++){
+  // 机组仪表 + 耗水率
+  for(var i=1;i<=3;i++){
+    setGauge(i+'p', num(i+'号机|有功功率'), 25);
+    setGauge(i+'q', num(i+'号机|无功功率'), 15);
+    setGauge(i+'g', num(i+'号机|导叶开度'), 100);
+    setGauge(i+'n', num(i+'号机|转速'), 120);
     var pv=num(i+'号机关键|蜗壳进口压力'), p=num(i+'号机|有功功率');
     var hp=pv?pv*101.97:null, q=(p&&hp)?qGen(p,hp):0, wr=(p&&p>0.05&&hp)?3.6*q/p:null;
     setTxt('hp'+i, hp===null?'—':hp.toFixed(1));
@@ -411,27 +374,21 @@ function render(){
     setTxt('wr'+i, wr===null?'—':wr.toFixed(3));
     setTxt('ds'+i, fx(i+'号机|导叶开度',1)+'% / '+fx(i+'号机|转速',1)+'%');
   }
+  applyCw();
   renderAll();
 }
 
-var allRows=null;
 function renderAll(){
   var q=document.getElementById('q').value.trim();
-  var tb=document.querySelector('#allTb tbody');
   var keys=Object.keys(D).sort();
   if(q) keys=keys.filter(function(k){return k.indexOf(q)>=0;});
-  var h='';
-  keys.forEach(function(k){
-    var p=k.split('|');
-    var v=D[k]; if(typeof v==='boolean') v=v?'合/是':'分/否';
-    h+='<tr><td style="color:#6E8CAB">'+p[0]+'</td><td>'+p[1]+'</td><td class="n">'+v+'</td></tr>';
-  });
-  tb.innerHTML=h;
+  document.querySelector('#allTb tbody').innerHTML=keys.map(function(k){
+    var p=k.split('|'), v=D[k]; if(typeof v==='boolean') v=v?'合/是':'分/否';
+    return '<tr><td style="color:#6E8CAB">'+p[0]+'</td><td>'+p[1]+'</td><td class="n">'+v+'</td></tr>';
+  }).join('');
 }
-
 document.getElementById('q').addEventListener('input', renderAll);
 
-/* ---- 切换 ---- */
 document.querySelectorAll('.nav button').forEach(function(b){
   b.addEventListener('click', function(){
     document.querySelectorAll('.nav button').forEach(function(x){x.classList.remove('on');});
@@ -444,11 +401,12 @@ document.querySelectorAll('.nav button').forEach(function(b){
 function load(){
   fetch('https://mantan.obs-website.cn-north-4.myhuaweicloud.com/live.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.json();})
-    .then(function(j){ D=j.v||{}; TS=j.ts||0; render(); })
-    .catch(function(e){ setTxt('t_ts','读取失败'); });
+    .then(function(j){ D=j.v||{}; CW=j.cw||{}; TS=j.ts||0; render(); })
+    .catch(function(){ setTxt('t_ts','读取失败'); });
 }
 
 buildStatic();
+loadSvg();
 load();
 setInterval(load, 5000);
 </script>

@@ -75,6 +75,17 @@ td.n{font-variant-numeric:tabular-nums;color:#0B3D68}
   </div>
 
   <div class="card">
+    <h3>耗水率 <span class="tag">m³/kWh · 蜗壳压力 + 机组有功</span></h3>
+    <div class="g4">
+      <div class="val"><div class="k">1 号机</div><div class="v" id="v_wr1">—<small>m³/kWh</small></div><div class="x" id="v_wr1x">—</div></div>
+      <div class="val"><div class="k">2 号机</div><div class="v" id="v_wr2">—<small>m³/kWh</small></div><div class="x" id="v_wr2x">—</div></div>
+      <div class="val"><div class="k">3 号机</div><div class="v" id="v_wr3">—<small>m³/kWh</small></div><div class="x" id="v_wr3x">—</div></div>
+      <div class="val hi"><div class="k">全厂</div><div class="v" id="v_wrp">—<small>m³/kWh</small></div><div class="x" id="v_wrpx">—</div></div>
+    </div>
+    <div class="note">耗水率 = 发电流量 ÷ 有功（3.6×Q/P）；单机流量由「蜗壳进口压力→水头」与机组有功查《水头-出力-流量关系表》得出。机组停运显示 —。</div>
+  </div>
+
+  <div class="card">
     <h3>曲线 <span class="tag">5 分钟点 · 近 24 小时</span></h3>
     <div class="g2" id="charts"></div>
   </div>
@@ -117,7 +128,11 @@ var CHARTS=[
   ['发电流量','qgen','m³/s',2,'#3C8DBC'],
   ['弃水流量','qsp','m³/s',2,'#B4661A'],
   ['生态流量','eco','m³/s',2,'#5B6BA8'],
-  ['全厂有功','pt','MW',2,'#2E9E5B']
+  ['全厂有功','pt','MW',2,'#2E9E5B'],
+  ['1号机耗水率','wr1','m³/kWh',3,'#B4661A'],
+  ['2号机耗水率','wr2','m³/kWh',3,'#C98A2E'],
+  ['3号机耗水率','wr3','m³/kWh',3,'#D9A84E'],
+  ['全厂耗水率','wrp','m³/kWh',3,'#8B4A1F']
 ];
 
 function render(){
@@ -136,6 +151,15 @@ function render(){
   document.getElementById('v_qsp').innerHTML=fx(D.qsp,2)+'<small>m³/s</small>';
   document.getElementById('v_qout').innerHTML=fx((D.qgen||0)+(D.qsp||0)+eco,2)+'<small>m³/s</small>';
   document.getElementById('v_pt').innerHTML=fx(D.pt,2)+'<small>MW</small>';
+  var WR=(D.wr||{});
+  var wrs=WR.wr||[], hps=WR.hp||[], qis=WR.q||[];
+  [1,2,3].forEach(function(n){
+    var v=wrs[n-1];
+    document.getElementById('v_wr'+n).innerHTML=(v===null||v===undefined?'—':Number(v).toFixed(3))+'<small>m³/kWh</small>';
+    document.getElementById('v_wr'+n+'x').textContent=(hps[n-1]?'水头 '+fx(hps[n-1],1)+' m ｜ 流量 '+fx(qis[n-1],2)+' m³/s':'机组停运');
+  });
+  document.getElementById('v_wrp').innerHTML=(WR.all===null||WR.all===undefined?'—':Number(WR.all).toFixed(3))+'<small>m³/kWh</small>';
+  document.getElementById('v_wrpx').textContent='今日累计 '+(WR.day===null||WR.day===undefined?'—':Number(WR.day).toFixed(3))+' m³/kWh';
   document.getElementById('v_ptx').textContent='1号 '+fx((D.p||[])[0],2)+' ｜ 2号 '+fx((D.p||[])[1],2)+' ｜ 3号 '+fx((D.p||[])[2],2);
 
   document.getElementById('v_vol').innerHTML=fx(D.vol,2)+'<small>万m³</small>';
@@ -176,6 +200,8 @@ function drawCharts(eco){
     else if(key==='qout') cur=(D.qgen||0)+(D.qsp||0)+eco;
     else if(key==='qgen') cur=D.qgen; else if(key==='qsp') cur=D.qsp;
     else if(key==='eco') cur=eco; else if(key==='pt') cur=D.pt;
+    else if(key==='wr1'||key==='wr2'||key==='wr3') cur=(D.wr&&D.wr.wr)?D.wr.wr[Number(key.slice(2))-1]:null;
+    else if(key==='wrp') cur=(D.wr&&D.wr.all!==undefined)?D.wr.all:null;
     if(cur!==null){ vals.push(Number(cur)); pairs.push([Math.floor(Date.now()/1000), Number(cur)]); }
     CHART_PAIRS[key]=pairs;
     var mn=vals.length?Math.min.apply(null,vals):null, mx=vals.length?Math.max.apply(null,vals):null;

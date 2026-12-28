@@ -61,6 +61,7 @@ h2:before{content:'';width:3px;height:13px;border-radius:2px;background:linear-g
 .badge{flex:none;font-size:11px;padding:1px 8px;border-radius:6px;background:rgba(56,189,248,.14);color:#8FD6FF;min-width:56px;text-align:center;margin-top:1px}
 .item .txt{flex:1;color:#DCE7F5}
 .item .sub{display:block;color:#6E8CAB;font-size:11.5px;margin-top:2px;line-height:1.5}
+.hint{font-size:11.5px;color:#6E8CAB;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.16);border-radius:9px;padding:7px 11px;margin-bottom:8px;line-height:1.55}
 .cnt{color:#5E7C9A;font-size:11.5px;font-weight:400;margin-left:8px}
 </style></head><body>
 <div class="wrap">
@@ -118,11 +119,14 @@ h2:before{content:'';width:3px;height:13px;border-radius:2px;background:linear-g
   <h2>站长工作</h2>
   <div class="panel">
     <div class="tabs" id="tabs">
-      <button class="on" data-t="periodic">设备定期工作</button>
-      <button data-t="safety">安环定期工作</button>
-      <button data-t="mgmt">管理事项</button>
+      <button class="on" data-t="mgmt">站长管理</button>
+      <button data-t="电气班">电气班</button>
+      <button data-t="水机班">水机班</button>
+      <button data-t="安环部">安环部</button>
+      <button data-t="运维·综合">运维·综合</button>
       <span class="cnt" id="cnt"></span>
     </div>
+    <div class="hint" id="hint"></div>
     <input id="pq" placeholder="搜索工作内容 / 依据规范…">
     <div class="chips" id="chips"></div>
     <div class="list" id="plist"></div>
@@ -199,23 +203,31 @@ function load(){
    });
 }
 
-var WD={periodic:[],safety:[],mgmt:[]}, tab='periodic', cat='全部';
+var WD={mgmt:[],dept:{}}, tab='mgmt', cat='全部';
+var DEPTS=['电气班','水机班','安环部','运维·综合'];
 function pcat(c){
   c=c||'';
   if(/半年/.test(c)) return '半年';
   if(/季/.test(c)) return '季';
   if(/周/.test(c)) return '周';
   if(/月/.test(c)) return '月';
-  if(/日|班/.test(c)) return '日';
-  if(/年/.test(c)) return '年';
+  if(/日|班|连续/.test(c)) return '日';
+  if(/年|年/.test(c)) return '年';
   return '其他';
 }
+function curList(){
+  if(tab==='mgmt') return WD.mgmt||[];
+  return (WD.dept||{})[tab]||[];
+}
 function renderTabs(){
-  var b=document.getElementById('tabs');
-  b.querySelectorAll('button').forEach(function(x){
+  document.querySelectorAll('#tabs button').forEach(function(x){
     x.classList.toggle('on', x.dataset.t===tab);
   });
-  document.getElementById('cnt').textContent='共 '+(WD[tab]||[]).length+' 项';
+  document.getElementById('cnt').textContent='共 '+curList().length+' 项';
+  var h=document.getElementById('hint');
+  h.textContent = tab==='mgmt'
+    ? '这些是站长本人要做的管理与监督动作：开会、报表、审签、考核、对外协调。'
+    : '班组主责的定期工作（三份清单合并去重，全厂共 227 项）。站长的动作是抽查记录、签字确认、月度考核，不需要亲自执行。';
 }
 function renderChips(){
   var arr=tab==='mgmt'?['全部','每日','每周','每月','每季度','每半年','每年']:['全部','日','周','月','季','半年','年','其他'];
@@ -225,11 +237,16 @@ function renderChips(){
 }
 function renderList(){
   var q=document.getElementById('pq').value.trim();
-  var arr=WD[tab]||[], out=[];
+  var arr=curList(), out=[];
   arr.forEach(function(x){
     var k = tab==='mgmt' ? x.c : pcat(x.c);
     if(cat!=='全部' && k!==cat) return;
-    var sub = tab==='mgmt' ? (x.d||'') : ((x.b||'')+(x.w && x.w!=='—' ? ' · 建议 '+x.w : ''));
+    var sub;
+    if(tab==='mgmt') sub = x.d||'';
+    else {
+      sub = (x.d2?'主责 '+tab+(x.d2&&x.d2!=='—'?' · 配合 '+x.d2:'')+' · ':'')+(x.b||'');
+      if(x.note) sub += ' · '+x.note;
+    }
     if(q && ((x.t||'')+(x.c||'')+sub).indexOf(q)<0) return;
     out.push('<div class="item"><span class="badge">'+(x.c||'—')+'</span><div class="txt">'+x.t+(sub?'<span class="sub">'+sub+'</span>':'')+'</div></div>');
   });
@@ -247,7 +264,6 @@ document.getElementById('pq').addEventListener('input', renderList);
 fetch('work_data.json?t='+Date.now()).then(function(r){return r.json();}).then(function(j){
   WD=j||WD; renderTabs(); renderChips(); renderList();
 }).catch(function(){});
-
 load(); setInterval(load,5000);
 </script>
 </body></html>

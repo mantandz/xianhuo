@@ -122,6 +122,7 @@ function setTxt(id,t){ var e=document.getElementById(id); if(e) e.textContent=t;
 
 /* ================= 主接线 SVG ================= */
 var svgTxt={}, svgDrv=[], svgCol=[], svgReady=false;
+function unesc(x){return String(x).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');}
 function initSvg(){
   var root=document.getElementById('svgWrap');
   if(!root.querySelector('svg')) return;
@@ -137,10 +138,10 @@ function initSvg(){
       var type=d.getAttribute('drivertype'), paras=d.getAttribute('paras')||'';
       if(type==='125'){
         var m=/expr:"([^"]*)"/.exec(paras);
-        if(m) svgDrv.push({el:g, expr:m[1]});
+        if(m) svgDrv.push({el:g, expr:unesc(m[1])});
       }else if(type==='144'){
         var conds=[], re=/\{expr:"([^"]*)",color:"([^"]*)"\}/g, mm;
-        while((mm=re.exec(paras))) conds.push({expr:mm[1], color:mm[2]});
+        while((mm=re.exec(paras))) conds.push({expr:unesc(mm[1]), color:mm[2]});
         if(conds.length) svgCol.push({el:g, conds:conds});
       }
     });

@@ -38,6 +38,16 @@ input.eco{width:70px;border:1px solid #D6E1EE;border-radius:8px;padding:2px 6px;
 #wtip{position:fixed;display:none;z-index:99;pointer-events:none;background:rgba(11,61,104,.94);color:#fff;font-size:12px;padding:5px 9px;border-radius:7px;white-space:nowrap;box-shadow:0 4px 14px rgba(11,61,104,.25)}
 #wtip small{font-size:10px;color:#B9D2E8;margin-left:2px}
 #wtip b{font-weight:600;margin-right:6px;color:#9FD4FF}
+.btn{background:#0B3D68;color:#fff;border:0;border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer}
+.btn.ghost{background:#EEF3F9;color:#0B3D68}
+.modal{position:fixed;inset:0;background:rgba(11,61,104,.42);display:none;z-index:120;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:1000px;width:100%;padding:14px 16px 18px;box-shadow:0 12px 40px rgba(11,61,104,.3)}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mhead b{font-size:15px;color:#0B3D68}
+.mhead button{background:none;border:0;font-size:16px;color:#8FA0B5;cursor:pointer}
+.mctl{display:flex;gap:10px;align-items:center;font-size:12.5px;color:#5C6E82;margin-bottom:10px;flex-wrap:wrap}
+.mctl select{border:1px solid #D8E1EC;border-radius:7px;padding:4px 8px;font-size:12.5px;color:#0B3D68}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{padding:7px 6px;border-bottom:1px solid #EEF3F9;text-align:right}
 th:first-child,td:first-child{text-align:left}
@@ -86,7 +96,7 @@ td.n{font-variant-numeric:tabular-nums;color:#0B3D68}
   </div>
 
   <div class="card">
-    <h3>曲线 <span class="tag">5 分钟点 · 近 24 小时</span></h3>
+    <h3>曲线 <span class="tag">5 分钟点 · 近 24 小时</span> <button class="btn ghost" id="btnHist" style="float:right">历史曲线</button></h3>
     <div class="g2" id="charts"></div>
   </div>
 
@@ -97,6 +107,18 @@ td.n{font-variant-numeric:tabular-nums;color:#0B3D68}
       <tbody id="gates"></tbody>
     </table>
     <div class="note">开度按 0～100% 线性换算 0～5 m；每孔按单孔闸室局部开启泄流曲线、以上游水位插值单独计算后累加。冲沙闸按同一曲线计算。</div>
+  </div>
+
+  <div class="modal" id="histModal">
+    <div class="mbox">
+      <div class="mhead"><b>历史曲线查询</b><button id="histClose">✕</button></div>
+      <div class="mctl">
+        <span>日期</span><select id="histDate"></select>
+        <button class="btn" id="histGo">查询</button>
+        <span id="histTip"></span>
+      </div>
+      <div class="g2" id="histCharts"></div>
+    </div>
   </div>
 
   <div class="note" style="padding:0 4px 20px">入库 = 出库 + 库容变化（ΔV/Δt，15 分钟窗口）；出库 = 发电 + 弃水 + 生态。曲线取自《水库水位库容表》《首部枢纽单孔闸室局部开启泄流曲线》《水头-出力-流量关系表》。</div>
@@ -230,10 +252,11 @@ function fmtTs(ts){
   return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
 }
 
-(function bindHover(){
-  var box=document.getElementById('charts');
-  if(!box) return;
-  var tip=document.createElement('div'); tip.id='wtip'; document.body.appendChild(tip);
+function bindHover(box){
+  if(!box||box._hb) return;
+  box._hb=true;
+  var tip=document.getElementById('wtip');
+  if(!tip){ tip=document.createElement('div'); tip.id='wtip'; document.body.appendChild(tip); }
   function hide(){ tip.style.display='none'; var hl=box.querySelectorAll('svg .hl'); for(var i=0;i<hl.length;i++) hl[i].setAttribute('opacity','0'); }
   box.addEventListener('pointermove', function(e){
     var el=e.target.closest ? e.target.closest('.chart') : null;
@@ -256,6 +279,81 @@ function fmtTs(ts){
     tip.style.left=lx+'px'; tip.style.top=ly+'px';
   });
   box.addEventListener('pointerleave', hide);
+}
+bindHover(document.getElementById('charts'));
+
+var HDEFS=[['坝上水位','hup','m',2,'#1F6FB8'],['坝下水位','tw','m',2,'#5FA6E0'],
+  ['入库流量','qin15','m³/s',2,'#0B6E4F'],['出库流量','qout','m³/s',2,'#1F6FB8'],
+  ['发电流量','qgen','m³/s',2,'#3C8DBC'],['弃水流量','qsp','m³/s',2,'#B4661A'],
+  ['生态流量','eco','m³/s',2,'#5B6BA8'],['全厂有功','pt','MW',2,'#2E9E5B'],
+  ['1号机耗水率','wr1','m³/kWh',3,'#B4661A'],['2号机耗水率','wr2','m³/kWh',3,'#C98A2E'],
+  ['3号机耗水率','wr3','m³/kWh',3,'#D9A84E'],['全厂耗水率','wrp','m³/kWh',3,'#8B4A1F']];
+
+function drawHist(day, pts){
+  var box=document.getElementById('histCharts');
+  var html='', shown=0;
+  HDEFS.forEach(function(c){
+    var key=c[1], pairs=[];
+    for(var i=0;i<pts.length;i++){
+      var v=pts[i][key];
+      if(v===null||v===undefined||isNaN(v)) continue;
+      pairs.push([pts[i].ts, Number(v)]);
+    }
+    CHART_PAIRS['h_'+key]=pairs;
+    var vals=pairs.map(function(x){return x[1];});
+    var mn=vals.length?Math.min.apply(null,vals):null, mx=vals.length?Math.max.apply(null,vals):null;
+    var cur=vals.length?vals[vals.length-1]:null;
+    var svg='';
+    if(vals.length>=2){
+      shown++;
+      var w=440,h=78,pad=4,n=vals.length;
+      var lo=mn,hi=mx; if(hi-lo<0.05){hi+=0.05;lo-=0.05;}
+      var ps=[];
+      for(var j=0;j<n;j++){ var x=pad+(w-2*pad)*j/(n-1); var y=h-pad-(h-2*pad)*(vals[j]-lo)/(hi-lo); ps.push(x.toFixed(1)+','+y.toFixed(1)); }
+      svg='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline fill="none" stroke="'+c[4]+'" stroke-width="2" points="'+ps.join(' ')+'"/><line class="hl" x1="0" y1="0" x2="0" y2="'+h+'" stroke="'+c[4]+'" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0"/></svg>';
+    } else {
+      svg='<svg viewBox="0 0 440 78"><text x="10" y="44" fill="#A8B5C4" font-size="11">无数据</text></svg>';
+    }
+    html+='<div class="chart" data-k="h_'+key+'" data-d="'+c[3]+'" data-u="'+c[2]+'"><div class="ct"><span>'+c[0]+'</span><b>'+(cur===null?'—':cur.toFixed(c[3]))+'<small>'+c[2]+'</small></b></div>'
+      +svg+'<div class="mm"><span>最低 '+(mn===null?'—':mn.toFixed(c[3]))+'</span><span>最高 '+(mx===null?'—':mx.toFixed(c[3]))+'</span></div></div>';
+  });
+  box.innerHTML=html;
+  bindHover(box);
+  document.getElementById('histTip').textContent=day+' · '+pts.length+' 个点';
+}
+
+function loadHist(){
+  var day=document.getElementById('histDate').value;
+  if(!day) return;
+  document.getElementById('histTip').textContent='读取中…';
+  fetch('history/'+day+'.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(pts){ drawHist(day, pts); })
+    .catch(function(e){ document.getElementById('histTip').textContent='读取失败：'+e.message; });
+}
+
+(function initHist(){
+  var modal=document.getElementById('histModal');
+  var btn=document.getElementById('btnHist');
+  if(!btn||!modal) return;
+  btn.addEventListener('click', function(){
+    modal.classList.add('on');
+    var sel=document.getElementById('histDate');
+    if(sel.options.length===0){
+      fetch('history/index.json?t='+Date.now(),{cache:'no-store'})
+        .then(function(r){return r.json();})
+        .then(function(j){
+          var ds=(j.days||[]).slice().reverse();
+          sel.innerHTML=ds.map(function(d){return '<option>'+d+'</option>';}).join('');
+          if(ds.length) loadHist(); else document.getElementById('histTip').textContent='暂无归档';
+        })
+        .catch(function(e){ document.getElementById('histTip').textContent='索引读取失败：'+e.message; });
+    } else { loadHist(); }
+  });
+  document.getElementById('histClose').addEventListener('click', function(){ modal.classList.remove('on'); });
+  modal.addEventListener('click', function(e){ if(e.target===modal) modal.classList.remove('on'); });
+  document.getElementById('histGo').addEventListener('click', loadHist);
+  document.getElementById('histDate').addEventListener('change', loadHist);
 })();
 
 function setLive(ok,msg){

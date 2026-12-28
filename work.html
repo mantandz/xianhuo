@@ -48,6 +48,20 @@ h2:before{content:'';width:3px;height:13px;border-radius:2px;background:linear-g
 .tl .row .tm{width:74px}
 .dot{width:6px;height:6px;border-radius:50%;background:#38BDF8;display:inline-block;margin-right:6px}
 .foot{margin-top:34px;text-align:center;font-size:11.5px;color:#3E5A78}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:rgba(21,39,64,.8);border:1px solid rgba(90,150,220,.22);color:#A9C2DC;border-radius:9px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+.tabs button.on{background:linear-gradient(180deg,#1E7FB8,#135A86);color:#fff;border-color:#38BDF8}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips span{font-size:11.5px;color:#8FA9C4;border:1px solid rgba(90,150,220,.22);border-radius:20px;padding:2px 10px;cursor:pointer}
+.chips span.on{background:rgba(56,189,248,.18);color:#8FD6FF;border-color:#38BDF8}
+#pq{background:rgba(21,39,64,.9);border:1px solid rgba(90,150,220,.25);color:#DCE7F5;border-radius:9px;padding:6px 10px;font-size:12.5px;width:100%}
+.list{max-height:440px;overflow:auto;margin-top:8px}
+.item{display:flex;gap:10px;padding:8px 4px;border-bottom:1px dashed rgba(90,150,220,.12);font-size:12.5px;align-items:flex-start}
+.badge{flex:none;font-size:11px;padding:1px 8px;border-radius:6px;background:rgba(56,189,248,.14);color:#8FD6FF;min-width:56px;text-align:center;margin-top:1px}
+.item .txt{flex:1;color:#DCE7F5}
+.item .sub{display:block;color:#6E8CAB;font-size:11.5px;margin-top:2px;line-height:1.5}
+.cnt{color:#5E7C9A;font-size:11.5px;font-weight:400;margin-left:8px}
 </style></head><body>
 <div class="wrap">
   <div class="hero">
@@ -98,6 +112,20 @@ h2:before{content:'';width:3px;height:13px;border-radius:2px;background:linear-g
       <div><b>SFIot 平台</b><span>设备监控后台（内网）</span></div>
       <em>→</em>
     </a>
+  </div>
+
+
+  <h2>站长工作</h2>
+  <div class="panel">
+    <div class="tabs" id="tabs">
+      <button class="on" data-t="periodic">设备定期工作</button>
+      <button data-t="safety">安环定期工作</button>
+      <button data-t="mgmt">管理事项</button>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <input id="pq" placeholder="搜索工作内容 / 依据规范…">
+    <div class="chips" id="chips"></div>
+    <div class="list" id="plist"></div>
   </div>
 
   <h2>自动任务</h2>
@@ -170,6 +198,56 @@ function load(){
      var st=document.getElementById('stat'); st.className='stat bad'; st.innerHTML='<i></i><span>数据读取失败</span>';
    });
 }
+
+var WD={periodic:[],safety:[],mgmt:[]}, tab='periodic', cat='全部';
+function pcat(c){
+  c=c||'';
+  if(/半年/.test(c)) return '半年';
+  if(/季/.test(c)) return '季';
+  if(/周/.test(c)) return '周';
+  if(/月/.test(c)) return '月';
+  if(/日|班/.test(c)) return '日';
+  if(/年/.test(c)) return '年';
+  return '其他';
+}
+function renderTabs(){
+  var b=document.getElementById('tabs');
+  b.querySelectorAll('button').forEach(function(x){
+    x.classList.toggle('on', x.dataset.t===tab);
+  });
+  document.getElementById('cnt').textContent='共 '+(WD[tab]||[]).length+' 项';
+}
+function renderChips(){
+  var arr=tab==='mgmt'?['全部','每日','每周','每月','每季度','每半年','每年']:['全部','日','周','月','季','半年','年','其他'];
+  document.getElementById('chips').innerHTML=arr.map(function(c){
+    return '<span class="'+(c===cat?'on':'')+'" data-c="'+c+'">'+c+'</span>';
+  }).join('');
+}
+function renderList(){
+  var q=document.getElementById('pq').value.trim();
+  var arr=WD[tab]||[], out=[];
+  arr.forEach(function(x){
+    var k = tab==='mgmt' ? x.c : pcat(x.c);
+    if(cat!=='全部' && k!==cat) return;
+    var sub = tab==='mgmt' ? (x.d||'') : ((x.b||'')+(x.w && x.w!=='—' ? ' · 建议 '+x.w : ''));
+    if(q && ((x.t||'')+(x.c||'')+sub).indexOf(q)<0) return;
+    out.push('<div class="item"><span class="badge">'+(x.c||'—')+'</span><div class="txt">'+x.t+(sub?'<span class="sub">'+sub+'</span>':'')+'</div></div>');
+  });
+  document.getElementById('plist').innerHTML=out.join('')||'<div style="color:#5E7C9A;padding:14px">没有匹配项</div>';
+}
+document.getElementById('tabs').addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  tab=b.dataset.t; cat='全部'; renderTabs(); renderChips(); renderList();
+});
+document.getElementById('chips').addEventListener('click', function(e){
+  var s=e.target.closest('span'); if(!s) return;
+  cat=s.dataset.c; renderChips(); renderList();
+});
+document.getElementById('pq').addEventListener('input', renderList);
+fetch('work_data.json?t='+Date.now()).then(function(r){return r.json();}).then(function(j){
+  WD=j||WD; renderTabs(); renderChips(); renderList();
+}).catch(function(){});
+
 load(); setInterval(load,5000);
 </script>
 </body></html>

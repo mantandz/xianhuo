@@ -111,6 +111,23 @@ textarea{width:100%;background:#fff;border:1px solid #DDE6F2;border-radius:8px;p
   .ni.on{border-bottom-color:#2563EB}
   .main{padding:0 14px 50px}
 }
+
+.wlbar{margin:8px 0 2px}
+.wltrack{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#DCE8F8,#BFD8FF)}
+.wltrack i{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:#DC2626;box-shadow:0 0 0 2px #fff;transform:translateX(-50%)}
+.wlticks{position:relative;height:15px;font-size:10.5px;color:#8A99AD}
+.wlticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.jd{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#4A5A6E;padding:5px 0}
+.jd b{font-weight:600}
+.jd.ok b{color:#15803D}.jd.warn b{color:#B45309}.jd.bad b{color:#B91C1C}
+.jd i{width:6px;height:6px;border-radius:50%;margin-top:7px;flex:none;background:#16A34A}
+.jd.warn i{background:#D97706}.jd.bad i{background:#DC2626}
+table.p{width:100%;border-collapse:collapse;font-size:12.5px}
+table.p td,table.p th{border-bottom:1px dashed #EDF1F7;padding:6px 4px;text-align:left;color:#4A5A6E;vertical-align:top}
+table.p th{color:#8A99AD;font-weight:500;font-size:11.5px}
+table.p td:first-child{color:#16202E;width:38%}
+.cl{font-size:12.5px;color:#4A5A6E;line-height:1.9}
+.cl b{color:#16202E}
 </style></head><body>
 <div class="app">
   <aside class="side">
@@ -119,6 +136,8 @@ textarea{width:100%;background:#fff;border:1px solid #DDE6F2;border-radius:8px;p
     <a class="ni" data-v="today"><i>✅</i>今日工作<span class="tag" id="tagToday">0/0</span></a>
     <a class="ni" data-v="live"><i>📈</i>实时数据</a>
     <a class="ni" data-v="issues"><i>📷</i>现场台账<span class="tag" id="tagIssues"></span></a>
+    <a class="ni" data-v="compliance"><i>📅</i>合规日历</a>
+    <a class="ni" data-v="library"><i>📚</i>资料库</a>
     <div class="grp">电站监控</div>
     <a class="ni" href="dashboard.html"><i>⚡</i>主接线看板</a>
     <a class="ni" href="water.html"><i>💧</i>水情看板</a>
@@ -154,6 +173,15 @@ textarea{width:100%;background:#fff;border:1px solid #DDE6F2;border-radius:8px;p
       </div>
       <div class="summary" id="o_summary">—</div>
       <div class="units" id="o_units"></div>
+
+      <h2>水情研判</h2>
+      <div class="panel">
+        <div class="wlbar">
+          <div class="wltrack"><i id="wlmark" style="left:50%"></i></div>
+          <div class="wlticks"><span style="left:16.7%">死水位 1438</span><span style="left:41.7%">汛限 1441</span><span style="left:83.3%">正常 1446</span></div>
+        </div>
+        <div id="wjudge"><div class="mini">读取中…</div></div>
+      </div>
 
       <h2>今日进度</h2>
       <div class="panel">
@@ -205,6 +233,82 @@ textarea{width:100%;background:#fff;border:1px solid #DDE6F2;border-radius:8px;p
       </div>
     </section>
 
+
+    <!-- 合规日历 -->
+    <section class="view hide" id="v-compliance">
+      <h2>两个细则 · 时间点</h2>
+      <div class="panel">
+        <div class="row"><span class="tm">每天 9:45 前</span><span class="ds"><b>报 D+1 日 96 点发电能力</b> — 现货平台（市场化）/ 网厂平台（非市场化）；水电上限=检修后额定（动态）、下限 0；日内滚动申报</span></div>
+        <div class="row"><span class="tm">每天</span><span class="ds"><b>AGC 投运率 ≥95%</b>（每降 1% 考核）；<b>一次调频必须投入</b>（应具备未具备按月、具备未投运按小时考核）</span></div>
+        <div class="row"><span class="tm">每周</span><span class="ds"><b>报下周检修计划</b> — 没进周计划的检修，日后只能算临时检修</span></div>
+        <div class="row"><span class="tm">每月 25 日前</span><span class="ds"><b>报下月检修计划</b> — 月计划是免非停的前提</span></div>
+        <div class="row"><span class="tm">有检修时</span><span class="ds"><b>日前检修申请要关联月/周计划编号 + 停电类型选“计划停电”</b>，否则从开工起算第 3 类非计划停运</span></div>
+        <div class="row"><span class="tm">D+1 / D+2</span><span class="ds"><b>现货申报</b> — 上报负荷、预测负荷（WPS 预测表已同步）</span></div>
+      </div>
+
+      <h2>非计划停运 · 五类与补救</h2>
+      <div class="panel">
+        <div class="cl">
+          <b>最容易被抓的三条</b><br>
+          · 未纳入月/周计划、只报日前申请 → 从开工时刻起算 <b>第 3 类非停</b><br>
+          · 计划检修超期 → <b>第 5 类非停</b>，口头向调度台说延期 <b>不免考核</b><br>
+          · 试运结束停机消缺、没报月周计划 → 算非停<br><br>
+          <b>补救三步</b>：补报月/周计划 → 报日前申请（关联计划编号、选计划停电）→ 办“新申请开工、老申请完工”，后续时段转计划检修。<br><br>
+          <b>红线</b>：不执行调度指令、擅自改变设备状态、事故瞒报谎报、擅自并网 → 按全厂额定容量考核。
+        </div>
+      </div>
+
+      <h2>与漫滩相关的补偿项</h2>
+      <div class="panel">
+        <table class="p">
+          <tr><th>项目</th><th>要点</th></tr>
+          <tr><td>一次调频</td><td>按调频贡献补偿；功能必须投入</td></tr>
+          <tr><td>无功服务</td><td>50 元/MVarh；进相超功率因数上限不补</td></tr>
+          <tr><td>调峰</td><td>负备用不足时触发，按负荷率分档（主要针对燃煤）</td></tr>
+          <tr><td>旋转备用</td><td>水电要求装机 ≥200 MW 且季调节以上 → 漫滩不适用</td></tr>
+          <tr><td>AVC / 黑启动 / 转动惯量 / 爬坡</td><td>具备条件可参与，需通过调度认定</td></tr>
+        </table>
+        <div class="hint">依据：川监能市场〔2026〕22 号（2026-05-01 施行）+ 配套培训课件 + 调度《非计划停运管理提示及建议》。原件在云盘 05_现货结算。</div>
+      </div>
+    </section>
+
+    <!-- 资料库 -->
+    <section class="view hide" id="v-library">
+      <h2>电站一页纸（机组参数以昆电资料为准）</h2>
+      <div class="panel">
+        <table class="p">
+          <tr><th>项目</th><th>数值</th></tr>
+          <tr><td>装机</td><td>3×25 MW 混流式（水轮机 HL116-LJ-215 / 发电机 SF25-16/4250）</td></tr>
+          <tr><td>额定水头 / 最小运行水头</td><td>140 m / 138.8 m</td></tr>
+          <tr><td>单机额定流量</td><td>19.72 m³/s</td></tr>
+          <tr><td>转速 / 飞逸转速</td><td>375 rpm / 673.9 rpm</td></tr>
+          <tr><td>正常蓄水位 / 汛限 / 死水位</td><td>1446.00 m / 1441 m / 1438.00 m</td></tr>
+          <tr><td>生态流量</td><td>5.09 m³/s</td></tr>
+          <tr><td>年发电量</td><td>多年平均 35986 万 kWh</td></tr>
+          <tr><td>大坝</td><td>4 孔泄洪闸 + 1 孔冲沙闸（8×6 m）；生态放水管 φ1.0 m，中心高程 1432 m</td></tr>
+        </table>
+      </div>
+
+      <h2>检修规程（32 份）</h2>
+      <div class="panel">
+        <div class="cl">
+          <b>主机</b>：1 发电机 · 1 水轮机 · 2 主变压器 · 3 励磁 · 4 调速器 · 5 调速器油压<br>
+          <b>电气</b>：6 220V 直流 · 7 400V 厂用电 · 8 电动机 · 10 10kV 开关 · 12 电力电缆<br>
+          <b>保护与自动化</b>：9 计算机监控 · 13 110kV 线路保护 · 14 110kV 母线保护 · 15 主变保护 · 16 发电机保护 · 17 频率电压紧急控制 · 18 故障录波 · 19 通信系统<br>
+          <b>辅机与坝区</b>：20 蝶阀 · 21 蝶阀油压 · 22 供水 · 23 排水 · 24 低压气 · 25 工业电视 · 26 消防 · 27 振摆 · 28 柴油发电机 · 29 起重设备 · 30 首部卷扬启闭机 · 32 生态流量下泄 · 33 闸门
+        </div>
+        <div class="hint">编号缺 31。原件在云盘 02_规程预案/04_检修规程。</div>
+      </div>
+
+      <h2>云盘目录</h2>
+      <div class="panel">
+        <div class="cl">
+          00_小艺产出 · 01_电站参数 · 02_规程预案（01_应急预案 / 02_管理制度 / 03_技术措施与方案 / 04_检修规程）· 03_台账记录 · 04_人员值班 · 05_现货结算（01_两个细则 / 02_现货市场）· 06_设备资料（01_图纸 / 02_厂家资料 / 03_元件说明书 / 04_线路资料）· 07_并网与监督 · 08_其他
+        </div>
+        <div class="hint">完整索引：云盘 00_小艺产出/漫滩电站资料索引.md。还缺：设备台账、缺陷台账、值班表、电费结算单。</div>
+      </div>
+    </section>
+
     <!-- 实时数据 -->
     <section class="view hide" id="v-live">
       <h2>关键指标</h2>
@@ -218,6 +322,8 @@ textarea{width:100%;background:#fff;border:1px solid #DDE6F2;border-radius:8px;p
       </div>
       <div class="summary" id="summary">—</div>
       <div class="units" id="units"></div>
+      <div id="ljudge"></div>
+      <div class="hint">阈值：额定水头 140 m · 最小运行水头 138.8 m · 死水位 1438 / 汛限 1441 / 正常蓄水位 1446 m · 生态流量 5.09 m³/s · 单机额定流量 19.72 m³/s</div>
 
       <h2>设备温度 / 辅助设备</h2>
       <div class="panel">
@@ -289,7 +395,7 @@ function unitState(D,i){
   if(n>5) return ['空转','on'];
   return ['停机',''];
 }
-var TITLES={overview:['概览','今日进度与关键指标'],today:['今日工作','站长每日 / 每周 / 每月例行'],issues:['现场台账','发照片/文字给我，我判断后记这里'],live:['实时数据','每 20 秒更新'],periodic:['定期工作','三份清单合并去重 227 项'],system:['任务与待办','自动任务与待确认事项']};
+var TITLES={overview:['概览','今日进度与关键指标'],today:['今日工作','站长每日 / 每周 / 每月例行'],issues:['现场台账','发照片/文字给我，我判断后记这里'],compliance:['合规日历','两个细则时间点 · 非计划停运'],library:['资料库','电站一页纸 · 检修规程 · 云盘目录'],live:['实时数据','每 20 秒更新'],periodic:['定期工作','三份清单合并去重 227 项'],system:['任务与待办','自动任务与待确认事项']};
 function switchView(v,dept){
   document.querySelectorAll('.view').forEach(function(s){ s.classList.add('hide'); });
   var el=document.getElementById('v-'+v); if(el) el.classList.remove('hide');
@@ -307,6 +413,23 @@ document.addEventListener('click', function(e){
 });
 
 /* ===== 实时数据 ===== */
+
+function judgeHtml(hd,hup,eco){
+  var m=new Date().getMonth()+1, flood=(m>=5&&m<=10), out=[];
+  function row(cls,label,txt){ out.push('<div class="jd '+cls+'"><i></i><div><b>'+label+'</b>：'+txt+'</div></div>'); }
+  if(hup===null) row('warn','水位','数据缺失');
+  else if(hup<1438) row('bad','水位',fx(hup,2)+' m，低于死水位 1438 m');
+  else if(flood&&hup>1441) row('warn','水位',fx(hup,2)+' m，汛期超汛限 1441 m 共 '+fx(hup-1441,2)+' m');
+  else if(!flood&&hup>=1446) row('ok','水位',fx(hup,2)+' m，正常蓄水位附近');
+  else row('ok','水位',fx(hup,2)+' m，'+(flood?'汛限 1441 m 以下':'死水位与正常蓄水位之间'));
+  if(hd===null) row('warn','水头','数据缺失');
+  else if(hd<138.8) row('bad','水头',fx(hd,1)+' m，低于最小运行水头 138.8 m');
+  else if(hd<140) row('warn','水头',fx(hd,1)+' m，低于额定 140 m，出力受限');
+  else { var p=Math.min(25, 9.81*19.72*hd*0.9/1000); row('ok','水头',fx(hd,1)+' m（额定 140），单机理论出力约 '+fx(p,1)+' MW，三台约 '+fx(p*3,0)+' MW'); }
+  if(eco===null) row('warn','生态流量','数据缺失');
+  else row(eco>0?'ok':'bad','生态流量','生态阀开度 '+fx(eco,1)+'%，要求下泄 5.09 m³/s，需现场核对流量');
+  return out.join('');
+}
 function load(){
   fetch('https://mantan.obs-website.cn-north-4.myhuaweicloud.com/live.json?t='+Date.now(),{cache:'no-store'})
    .then(function(r){return r.json();})
@@ -345,6 +468,10 @@ function load(){
      var txt='<b>此刻：</b>'+parts.join('；')+'。';
      document.getElementById('summary').innerHTML=txt;
      document.getElementById('o_summary').innerHTML=txt;
+     var jh=judgeHtml(hd,hup,eco);
+     document.getElementById('wjudge').innerHTML=jh;
+     document.getElementById('ljudge').innerHTML=jh;
+     if(hup!==null){ document.getElementById('wlmark').style.left=Math.max(0,Math.min(100,(hup-1436)/12*100))+'%'; }
      document.getElementById('t1').textContent='绕组 '+fx(num(D['公用|1# 主变绕组温度']),1)+' ℃ / 油面 '+fx(num(D['公用|1# 主变油面温度1']),1)+' / '+fx(num(D['公用|1# 主变油面温度2']),1)+' ℃';
      document.getElementById('t2').textContent='绕组 '+fx(num(D['公用|2# 主变绕组温度']),1)+' ℃ / 油面 '+fx(num(D['公用|2# 主变油面温度1']),1)+' / '+fx(num(D['公用|2# 主变油面温度2']),1)+' ℃';
      document.getElementById('t3').textContent=fx(num(D['公用|渗漏集水井水位']),2)+' m';

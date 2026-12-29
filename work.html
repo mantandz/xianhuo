@@ -100,6 +100,8 @@ h2:before{content:'';width:3px;height:12px;border-radius:2px;background:linear-g
 .issue .st.warn{background:#FEF3C7;color:#B45309}
 .issue b{font-size:13.5px;color:#16202E}
 .issue p{font-size:12.5px;color:#5B6B80;margin-top:4px;line-height:1.6}
+.issue .ph{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+.issue .ph img{width:92px;height:92px;object-fit:cover;border-radius:7px;border:1px solid #E7ECF4}
 .issue .me{font-size:12px;color:#3E5170;background:#F7FAFF;border-left:2px solid #2563EB;padding:6px 10px;margin-top:7px;border-radius:0 6px 6px 0}
 textarea{width:100%;background:#fff;border:1px solid #DDE6F2;border-radius:8px;padding:8px 10px;font:13px/1.6 inherit;color:#1E2A3A;resize:vertical;min-height:72px}
 @media(max-width:820px){
@@ -218,7 +220,7 @@ table.p td:first-child{color:#16202E;width:38%}
     <section class="view hide" id="v-issues">
       <h2>现场上报 · 我来判断</h2>
       <div class="panel">
-        <div class="hint" style="margin-top:0">现场发现隐患、缺陷、异常，<b>直接在对话里发照片或文字</b>（比如"3 号机顶盖有点渗水""坝区清污机卡了"），我判断完会把结论记到下面这张台账里，并给出处置建议。工作台这里只做展示和留档。</div>
+        <div class="hint" style="margin-top:0">员工在手机上的<b>设备缺陷上报表单</b>（WPS 表单）里填一条，我每 10 分钟自动同步到这里；也可以直接在对话里发照片或文字给我。我判断后把处理建议写回表格，并显示在下面。</div>
         <div id="issueList"><div class="mini">加载中…</div></div>
       </div>
 
@@ -502,6 +504,7 @@ function renderIssues(){
       return '<div class="issue"><div class="hd"><span>'+x.t+'</span><span class="st '+cls+'">'+(x.st||'待处理')+'</span>'+
         (x.type?'<span>'+x.type+'</span>':'')+'</div>'+
         '<b>'+x.title+'</b>'+(x.desc?'<p>'+x.desc+'</p>':'')+
+        (x.photos&&x.photos.length?'<div class="ph">'+x.photos.map(function(u){return '<a href="'+u+'" target="_blank"><img src="'+u+'"></a>';}).join('')+'</div>':'')+
         (x.me?'<div class="me"><b>我的判断：</b>'+x.me+'</div>':'')+'</div>';
     }).join('');
   }).catch(function(){

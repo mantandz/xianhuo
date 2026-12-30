@@ -133,9 +133,10 @@ svg .ttl{fill:#8FD6FF;font-size:13px;font-weight:600}
   <div class="page" id="p_aux">
     <div class="card"><h3>厂用电系统 <span>10kV → 厂用变 → 400V 母线 → 馈线</span></h3>
       <div class="svgtop" style="padding:0 4px 8px"><span class="lg" style="margin-left:0">
-        <span><i style="background:#EF4444"></i>合（有电压）</span>
+        <span><i style="background:#EF4444"></i>合</span>
         <span><i style="background:#22C55E"></i>分</span>
         <span><i style="background:#5B7FA6"></i>无位置测点</span>
+        <span>虚线框 = 按电压/有功推算，非真实位置信号</span>
       </span></div>
       <div class="svgbox"><div id="auxSvg"></div></div>
     </div>
@@ -227,15 +228,15 @@ function setAuxSw(){
   function hv(x,t){ return x!==null && x>(t===undefined?1:t); }
   var u401=num('公用|401进线 Uab电压'), u405=num('公用|405进线 Uab电压'), u402=num('公用|402进线 Uab电压');
   var c2=num('公用|2#厂用_Uab'), gbz=num('公用|坝区隔离变Ua'), gsh=num('公用|生活区出线柜Ua'), gcb=num('公用|#1CB厂变Ua');
-  var p406=num('公用|406有功功率'), p407=num('公用|407有功功率');
+  var p405=num('公用|405有功功率'), p406=num('公用|406有功功率'), p407=num('公用|407有功功率');
   var u1=num('公用|10kV I段母线PT柜Ua');
   var st={
     '951': hv(u1,5), '9516': hv(gbz)||hv(gsh)||hv(gcb),
     '9631': hv(gbz), '963': hv(gbz), '96340': hv(gbz),
     '9621': hv(gsh), '962': hv(gsh), '96240': hv(gsh),
     '9611': hv(gcb), '961': hv(gcb), '96140': hv(gcb),
-    '401': hv(u401,50), '405': hv(u405,50), '402': hv(u402,50),
-    '406': p406!==null && p406>0.01, '407': p407!==null && p407>0.01,
+    '401': hv(u401,50), '402': hv(u402,50),
+    '405': p405!==null && p405>0.01, '406': p406!==null && p406>0.01, '407': p407!==null && p407>0.01,
     '952': hv(c2,5), '9711': null, '97130': null, '403': null, '404': null
   };
   Object.keys(st).forEach(function(k){
@@ -353,63 +354,68 @@ function auxSvg(){
   function mw(x,y,k){
     return '<text class="val" x="'+x+'" y="'+y+'" text-anchor="middle"><tspan data-f="'+k+'" data-d="2">—</tspan> MW</text>';
   }
-  var s='<svg viewBox="0 0 1000 560">';
-  s+='<rect x="0" y="0" width="1000" height="560" fill="#04101E"/>';
-  // 10kV I 母
-  s+='<line class="bus" x1="70" y1="60" x2="430" y2="60"/><text class="ttl" x="70" y="46">10kV I 母</text>';
-  s+='<line class="wire" x1="250" y1="60" x2="250" y2="80"/>'+sw(250,90,'951');
-  s+='<line class="wire" x1="250" y1="100" x2="250" y2="118"/>'+cir(250,130,'9516');
-  s+='<line class="wire" x1="250" y1="141" x2="250" y2="170"/>';
-  s+='<line class="bus" x1="70" y1="170" x2="430" y2="170" style="stroke-width:3"/>';
-  s+='<text class="lbl" x="70" y="162">10kV 小母线</text>';
+  var s='<svg viewBox="0 0 1000 620">';
+  s+='<rect x="0" y="0" width="1000" height="620" fill="#04101E"/>';
+  // 10kV I 母 → 951 → 9516 → 10kV 小母线
+  s+='<line class="bus" x1="70" y1="55" x2="390" y2="55"/><text class="ttl" x="70" y="42">10kV I 母</text>';
+  s+='<line class="wire" x1="230" y1="55" x2="230" y2="72"/>'+sw(230,84,'951');
+  s+='<line class="wire" x1="230" y1="94" x2="230" y2="112"/>'+cir(230,124,'9516');
+  s+='<line class="wire" x1="230" y1="135" x2="230" y2="162"/>';
+  s+='<line class="bus" x1="70" y1="168" x2="390" y2="168" style="stroke-width:3"/>';
+  s+='<text class="lbl" x="70" y="159">10kV 小母线</text>';
   // 三支 9631 / 9621 / 9611
-  [[110,'9631','963','96340','坝区隔离变'],[250,'9621','962','96240','生活区出线'],[390,'9611','961','96140','#1CB']].forEach(function(b){
+  [[110,'9631','963','96340','坝区隔离变'],[210,'9621','962','96240','生活区出线'],[310,'9611','961','96140','#1CB']].forEach(function(b){
     var x=b[0];
-    s+='<line class="wire" x1="'+x+'" y1="170" x2="'+x+'" y2="188"/>'+cir(x,200,b[1]);
-    s+='<line class="wire" x1="'+x+'" y1="211" x2="'+x+'" y2="228"/>'+sw(x,240,b[2]);
-    s+='<line class="wire" x1="'+x+'" y1="250" x2="'+x+'" y2="266"/>'+sw(x,278,b[3]);
-    s+='<line class="wire" x1="'+x+'" y1="288" x2="'+x+'" y2="300"/>'+tx(x,312,'');
-    s+='<text class="lbl" x="'+x+'" y="346" text-anchor="middle">'+b[4]+'</text>';
+    s+='<line class="wire" x1="'+x+'" y1="168" x2="'+x+'" y2="186"/>'+cir(x,198,b[1]);
+    s+='<line class="wire" x1="'+x+'" y1="209" x2="'+x+'" y2="226"/>'+sw(x,238,b[2]);
+    s+='<line class="wire" x1="'+x+'" y1="248" x2="'+x+'" y2="264"/>'+sw(x,276,b[3]);
+    s+='<line class="wire" x1="'+x+'" y1="286" x2="'+x+'" y2="298"/>'+tx(x,310,'');
+    s+='<text class="lbl" x="'+(b[4]==='#1CB'?(x+18):x)+'" y="346" text-anchor="'+(b[4]==='#1CB'?'start':'middle')+'">'+b[4]+'</text>';
   });
   // #1CB → 401 → 400V I 段
-  s+='<line class="wire" x1="390" y1="322" x2="390" y2="356"/>'+sw(390,368,'401');
-  s+='<line class="wire" x1="390" y1="378" x2="390" y2="440"/>';
+  s+='<line class="wire" x1="310" y1="322" x2="310" y2="392"/>'+sw(310,404,'401');
+  s+='<line class="wire" x1="310" y1="414" x2="310" y2="470"/>';
   // 10kV 市电接入 → 9711 → 97130 → 市电变 → 403
-  s+='<line class="bus" x1="560" y1="60" x2="640" y2="60" style="stroke-width:3"/>';
-  s+='<text class="ttl" x="556" y="46">10kV 市电接入</text>';
-  s+='<line class="wire" x1="600" y1="60" x2="600" y2="76"/>'+sw(600,88,'9711');
-  s+='<line class="wire" x1="600" y1="98" x2="600" y2="112"/>'+sw(600,124,'97130');
-  s+='<line class="wire" x1="600" y1="134" x2="600" y2="150"/>'+tx(600,166,'市电变');
-  s+='<line class="wire" x1="600" y1="178" x2="600" y2="330"/>'+cir(600,342,'403');
-  // 柴油发电机 → 404 → 403
-  s+='<circle cx="530" cy="290" r="24" class="sw"/><text class="lbl" x="530" y="295" text-anchor="middle">DG</text>';
-  s+='<text class="lbl" x="530" y="256" text-anchor="middle">柴油发电机</text>';
-  s+='<line class="wire" x1="530" y1="314" x2="530" y2="330"/>'+cir(530,342,'404');
-  s+='<line class="wire" x1="541" y1="342" x2="589" y2="342"/>';
-  // 10kV II 母 → 952 → 2#CB → 402
-  s+='<line class="bus" x1="700" y1="60" x2="960" y2="60"/><text class="ttl" x="700" y="46">10kV II 母</text>';
-  s+='<line class="wire" x1="800" y1="60" x2="800" y2="80"/>'+sw(800,92,'952');
-  s+='<line class="wire" x1="800" y1="102" x2="800" y2="140"/>'+tx(800,156,'2#CB');
-  s+='<line class="wire" x1="800" y1="168" x2="800" y2="356"/>'+sw(800,368,'402');
-  s+='<line class="wire" x1="800" y1="378" x2="800" y2="440"/>';
-  // 400V 母线
-  s+='<line class="bus" x1="60" y1="440" x2="470" y2="440"/><text class="ttl" x="60" y="430">400V I 段</text>';
-  s+='<line class="bus" x1="520" y1="440" x2="950" y2="440"/><text class="ttl" x="520" y="430">400V II 段</text>';
-  // 分段 405（#7PD）
-  s+='<line class="wire" x1="470" y1="440" x2="486" y2="440"/>'+sw(500,440,'405')+'<line class="wire" x1="514" y1="440" x2="520" y2="440"/>';
-  // 出线 406 / 407
-  [[150,'406'],[280,'407']].forEach(function(a){
-    s+='<line class="wire" x1="'+a[0]+'" y1="440" x2="'+a[0]+'" y2="466"/>'+sw(a[0],478,a[1]);
-    s+='<line class="wire" x1="'+a[0]+'" y1="488" x2="'+a[0]+'" y2="500"/>';
-  });
-  // 分段编号
-  ['#1PD','#2PD','#3PD','#4PD','#5PD','#6PD','#7PD','#8PD','#9PD','#10PD','#11PD','#12PD'].forEach(function(t,i){
-    var x=90+i*74;
-    s+='<text x="'+x+'" y="'+(452)+'" fill="#5E7C9A" font-size="9">'+t+'</text>';
-  });
-  // 有功（只留有功）
-  s+=mw(150,548,'公用|406有功功率')+mw(280,548,'公用|407有功功率')+mw(390,548,'公用|401有功功率')+
-     mw(500,548,'公用|405有功功率')+mw(600,548,'公用|403有功功率')+mw(800,548,'公用|402有功功率');
+  s+='<line class="bus" x1="470" y1="55" x2="590" y2="55" style="stroke-width:3"/>';
+  s+='<text class="ttl" x="466" y="42">10kV 市电接入</text>';
+  s+='<line class="wire" x1="530" y1="55" x2="530" y2="72"/>'+sw(530,84,'9711');
+  s+='<line class="wire" x1="530" y1="94" x2="530" y2="108"/>'+sw(530,120,'97130');
+  s+='<line class="wire" x1="530" y1="130" x2="530" y2="146"/>'+tx(530,158,'市电变');
+  s+='<line class="wire" x1="530" y1="170" x2="530" y2="212"/>'+cir(530,224,'403');
+  // 柴油发电机 → 404 → 与 403 汇合 → 405
+  s+='<circle cx="400" cy="300" r="24" class="sw"/><text class="lbl" x="400" y="305" text-anchor="middle">DG</text>';
+  s+='<text class="lbl" x="400" y="266" text-anchor="middle">柴油发电机</text>';
+  s+='<line class="wire" x1="400" y1="324" x2="400" y2="330"/>'+cir(400,342,'404');
+  s+='<line class="wire" x1="400" y1="353" x2="400" y2="372"/>';
+  s+='<line class="wire" x1="400" y1="372" x2="530" y2="372"/>';
+  s+='<line class="wire" x1="530" y1="235" x2="530" y2="372"/>';
+  s+='<line class="wire" x1="530" y1="372" x2="530" y2="386"/>'+sw(530,398,'405');
+  s+='<line class="wire" x1="530" y1="408" x2="530" y2="470"/>';
+  // 10kV II 母 → 952 → #2CB → 402
+  s+='<line class="bus" x1="720" y1="55" x2="960" y2="55"/><text class="ttl" x="720" y="42">10kV II 母</text>';
+  s+='<line class="wire" x1="840" y1="55" x2="840" y2="72"/>'+sw(840,84,'952');
+  s+='<line class="wire" x1="840" y1="94" x2="840" y2="130"/>'+tx(840,142,'#2CB');
+  s+='<line class="wire" x1="840" y1="154" x2="840" y2="386"/>'+sw(840,398,'402');
+  s+='<line class="wire" x1="840" y1="408" x2="840" y2="470"/>';
+  // 400V 母线（4 段：I 段 / #6PD–#7PD / #8PD–#9PD / II 段）
+  s+='<line class="bus" x1="70" y1="470" x2="340" y2="470"/>';
+  s+='<line class="bus" x1="370" y1="470" x2="560" y2="470"/>';
+  s+='<line class="bus" x1="590" y1="470" x2="720" y2="470"/>';
+  s+='<line class="bus" x1="750" y1="470" x2="960" y2="470"/>';
+  s+='<text class="lbl" x="70" y="461">400V I 段 #1PD–#5PD</text>';
+  s+='<text class="lbl" x="370" y="461">#6PD–#7PD</text>';
+  s+='<text class="lbl" x="590" y="461">#8PD–#9PD</text>';
+  s+='<text class="lbl" x="750" y="461">400V II 段 #10PD–#12PD</text>';
+  // 母联 406：400V I 段 ↔ #6PD–#7PD 段
+  s+='<line class="wire" x1="370" y1="470" x2="370" y2="516"/>'+sw(370,528,'406');
+  s+='<line class="wire" x1="370" y1="538" x2="370" y2="560"/>';
+  s+='<line class="wire" x1="340" y1="470" x2="340" y2="560"/>';
+  s+='<line class="wire" x1="340" y1="560" x2="370" y2="560"/>';
+  // 母联 407：#8PD–#9PD 段 ↔ 400V II 段
+  s+='<line class="wire" x1="590" y1="470" x2="590" y2="516"/>'+sw(590,528,'407');
+  s+='<line class="wire" x1="590" y1="538" x2="590" y2="560"/>';
+  s+='<line class="wire" x1="750" y1="470" x2="750" y2="560"/>';
+  s+='<line class="wire" x1="590" y1="560" x2="750" y2="560"/>';
   s+='</svg>';
   return s;
 }
@@ -492,7 +498,7 @@ function buildStatic(){
          ['401 进线 P','公用|401有功功率','MW',2],['405 进线 P','公用|405有功功率','MW',2],['402 进线 P','公用|402有功功率','MW',2]],'auxBox');
 
   // 备自投三列
-  document.getElementById('atBox').innerHTML='<div style="grid-column:1/-1;font-size:11px;color:#7E9AB8;margin-bottom:2px">401 / 402 / 405 无开关位置信号（实时点表里只有进线电压、有功），看板上虚线框的合分是按进线电压推算的</div>'+
+  document.getElementById('atBox').innerHTML='<div style="grid-column:1/-1;font-size:11px;color:#7E9AB8;margin-bottom:2px">401 / 402 / 405 / 406 / 407 无开关位置信号（点表里只有电压、电流、有功）：401、402 按进线电压推，405、406、407 按有功推，虚线框表示推算值</div>'+
     [['401','401'],['405','405'],['402','402']].map(function(x){
     var p=x[1];
     return '<div class="v"><div class="k" style="color:#8FD6FF;font-weight:600">'+x[0]+' 回路</div>'+

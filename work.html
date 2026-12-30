@@ -220,7 +220,8 @@ table.p td:first-child{color:#16202E;width:38%}
     <section class="view hide" id="v-issues">
       <h2>现场上报 · 我来判断</h2>
       <div class="panel">
-        <div class="hint" style="margin-top:0">员工在手机上的<b>设备缺陷上报表单</b>（WPS 表单）里填一条，我每 10 分钟自动同步到这里；也可以直接在对话里发照片或文字给我。我判断后把处理建议写回表格，并显示在下面。</div>
+        <div class="hint" style="margin-top:0">数据源：企业微信智能表格<b>《设备缺陷台账》</b>，每 10 分钟自动同步到这里。员工在企业微信里填一条（或在群里 @电站组手 说一句），就会出现在下面；也可以直接在这里发照片或文字给我。</div>
+        <div class="hint" id="issueMeta" style="margin-top:6px"></div>
         <div id="issueList"><div class="mini">加载中…</div></div>
       </div>
 
@@ -496,6 +497,7 @@ load(); setInterval(load,10000);
 function renderIssues(){
   fetch('issues.json?t='+Date.now()).then(function(r){return r.json();}).then(function(j){
     var it=(j&&j.items)||[];
+    var meta=document.getElementById('issueMeta'); if(meta) meta.textContent=(j&&j.updated)?('最近同步：'+j.updated+(j.source?'　来源：'+j.source:'')):'';
     document.getElementById('tagIssues').textContent=it.length?it.length:'';
     var el=document.getElementById('issueList');
     if(!it.length){ el.innerHTML='<div class="mini">暂无记录。现场发现隐患/缺陷，直接在对话里发照片或文字，我判断后记到这里。</div>'; return; }
